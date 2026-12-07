@@ -1,0 +1,8 @@
+/target/
+/.agents/skills/
+.env
+.env.*
+!.env.example
+/experiments/data/
+/experiments/artifacts/
+/__pycache__/
