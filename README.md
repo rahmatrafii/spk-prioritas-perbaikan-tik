@@ -27,6 +27,8 @@ cargo leptos watch
 
 Buka `http://127.0.0.1:3000`. Rute `/healthz` mengembalikan HTTP 204 jika SQLx dapat menjalankan kueri PostgreSQL. PostgreSQL lokal dapat dihentikan dengan `docker compose stop` dan datanya tetap berada dalam volume lokal.
 
+Ikuti [panduan akun dan akses](docs/AKUN_DAN_AKSES.md) untuk membuat akun demo Admin, Penilai, dan Pimpinan serta menjalankan UAT F-01.
+
 ## Struktur proyek
 
 | Lokasi | Tanggung jawab |
@@ -48,7 +50,7 @@ cargo clippy --locked --target wasm32-unknown-unknown --no-default-features --fe
 cargo leptos build --release --cargo-locked
 ```
 
-Build Leptos menghasilkan binary `spk-lab-tik-server` dan aset di `target/site/`. Target deployment adalah Vercel Hobby dengan Neon Free sebagai PostgreSQL. Saat deployment, atur `DATABASE_URL`, `LEPTOS_SITE_ROOT`, dan `LEPTOS_SITE_ADDR` pada lingkungan server, jalankan migrasi secara terpisah, lalu sajikan aplikasi melalui HTTPS. Lengkapi login dan pembatasan peran sebelum pengumpulan publik. [Arsitektur dan deployment di PRD](docs/PRD_UAS_Kelompok_7_SPK_Perbaikan_Lab_Rust.md#12-arsitektur-dan-deployment)
+Build Leptos menghasilkan binary `spk-lab-tik-server` dan aset di `target/site/`. Target deployment adalah Vercel Hobby dengan Neon Free sebagai PostgreSQL. Saat deployment, atur `DATABASE_URL`, `APP_ORIGIN`, `LEPTOS_SITE_ROOT`, dan `LEPTOS_SITE_ADDR` pada lingkungan server, jalankan migrasi secara terpisah, lalu sajikan aplikasi melalui HTTPS. Periksa login dan pembatasan peran pada URL publik sebelum pengumpulan. [Arsitektur dan deployment di PRD](docs/PRD_UAS_Kelompok_7_SPK_Perbaikan_Lab_Rust.md#12-arsitektur-dan-deployment)
 
 ## Skill Codex untuk proyek ini
 
@@ -69,4 +71,4 @@ python $installer --repo DietrichGebert/ponytail --ref v5.3.3 --path $ponytail -
 
 Buka sesi Codex baru di proyek ini sesudah instalasi. Gunakan `$brainstorming` saat merancang alur, `$ui-ux-pro-max` untuk pekerjaan UI/UX, dan `$ponytail-review` untuk meninjau perubahan.
 
-Halaman awal, koneksi database, dan migrasi peran tersedia pada fase setup. Entri penilaian, akun demo, Weighted Product, dan pelatihan model mengikuti tahap pengerjaan di PRD.
+Halaman awal, koneksi database, serta alur masuk, keluar, dan pengelolaan akun tersedia. Entri penilaian, Weighted Product, dan pelatihan model mengikuti tahap pengerjaan di PRD.
