@@ -152,6 +152,9 @@ async fn dashboard(user: Result<SessionUser, AuthError>) -> Response {
         Err(error) => return page_error(error),
     };
     let manage_accounts = user.require(Access::ManageAccounts).is_ok();
+    let inventory = user.require(Access::ManageDevices).is_ok();
+    let configuration = user.require(Access::ReadConfiguration).is_ok();
+    let assessments = user.require(Access::WriteAssessments).is_ok();
     page(
         "Dasbor",
         StatusCode::OK,
@@ -159,6 +162,9 @@ async fn dashboard(user: Result<SessionUser, AuthError>) -> Response {
             <h1>"Dasbor"</h1>
             <p>{user.name} " · " {user.role.name()}</p>
             {manage_accounts.then(|| view! { <p><a href="/akun">"Kelola akun"</a></p> })}
+            {inventory.then(|| view! { <p><a href="/lokasi-perangkat">"Lokasi dan perangkat"</a></p> })}
+            {configuration.then(|| view! { <p><a href="/kriteria">"Kriteria dan skala"</a></p> })}
+            {assessments.then(|| view! { <p><a href="/penilaian">"Penilaian"</a></p> })}
             <form method="post" action="/keluar">
                 <button type="submit" class="access-secondary">"Keluar"</button>
             </form>
