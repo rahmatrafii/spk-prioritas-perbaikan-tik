@@ -10,7 +10,7 @@ Gunakan kriteria penerimaan pada [PRD](PRD_UAS_Kelompok_7_SPK_Perbaikan_Lab_Rust
 
 ## Fitur aplikasi
 
-- [ ] **F-01** Implementasikan login, logout, sesi, serta pembatasan peran. Uji akses halaman dan permintaan langsung ke fungsi server.
+- [x] **F-01** Implementasikan login, logout, sesi, serta pembatasan peran. Dua UAT lokal lulus. [Panduan akun dan akses](AKUN_DAN_AKSES.md)
 - [ ] **F-02–F-04** Implementasikan data perangkat, konfigurasi kriteria per versi, dan penilaian draf serta final.
 - [ ] **F-05–F-06** Hitung Weighted Product dan tampilkan peringkat, rincian perhitungan, serta ekspor CSV.
 - [ ] **F-07–F-10** Siapkan label dan dataset, evaluasi kedua model pada dua split, bandingkan keputusan narasumber, lalu aktifkan prediksi.

@@ -2213,6 +2213,8 @@ dependencies = [
  "leptos_axum",
  "leptos_meta",
  "leptos_router",
+ "ring",
+ "serde",
  "sqlx",
  "tokio",
  "wasm-bindgen",

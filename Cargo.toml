@@ -20,8 +20,10 @@ leptos = "0.8"
 leptos_axum = { version = "0.8", optional = true }
 leptos_meta = "0.8"
 leptos_router = "0.8"
+ring = { version = "0.17", optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
 sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-ring-webpki"], optional = true }
-tokio = { version = "1", features = ["macros", "net", "rt-multi-thread"], optional = true }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "sync"], optional = true }
 wasm-bindgen = { version = "0.2", optional = true }
 
 [features]
@@ -30,6 +32,8 @@ ssr = [
     "dep:axum",
     "dep:dotenvy",
     "dep:leptos_axum",
+    "dep:ring",
+    "dep:serde",
     "dep:sqlx",
     "dep:tokio",
     "leptos/ssr",
@@ -52,6 +56,7 @@ style-file = "style/main.css"
 site-addr = "127.0.0.1:3000"
 reload-port = 3001
 bin-target = "spk-lab-tik-server"
+bin-exe-name = "spk-lab-tik-server"
 bin-features = ["ssr"]
 bin-default-features = false
 lib-features = ["hydrate"]

@@ -46,7 +46,7 @@ fn Start() -> impl IntoView {
         <Title text="SPK Lab TIK"/>
         <h1>"Prioritas Perbaikan Perangkat TIK"</h1>
         <p>"Aplikasi untuk menentukan urutan perbaikan perangkat di laboratorium dan ruang kelas."</p>
-        <p>"Lingkungan pengembangan aktif. Modul operasional akan tersedia setelah fitur masuk dan pembatasan peran siap."</p>
+        <p><a href="/masuk" rel="external">"Masuk"</a></p>
     }
 }
 
