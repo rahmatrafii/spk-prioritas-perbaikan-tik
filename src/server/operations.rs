@@ -279,28 +279,19 @@ async fn inventory_page(
     }
     let kode = query.get("kode").map(|v| v.trim()).unwrap_or("");
     let lokasi = query.get("lokasi").and_then(|v| v.parse::<i64>().ok());
-    let mut sql = "SELECT d.id, d.kode, d.nama, d.status, l.nama AS lokasi_nama
-                   FROM perangkat d JOIN lokasi l ON l.id=d.lokasi_id WHERE true"
-        .to_string();
+    let mut q = sqlx::QueryBuilder::<sqlx::Postgres>::new(
+        "SELECT d.id, d.kode, d.nama, d.status, l.nama AS lokasi_nama
+         FROM perangkat d JOIN lokasi l ON l.id=d.lokasi_id WHERE true",
+    );
     if !kode.is_empty() {
-        sql.push_str(" AND d.kode ILIKE '%' || $1 || '%'");
-    }
-    if lokasi.is_some() {
-        sql.push_str(if kode.is_empty() {
-            " AND d.lokasi_id=$1"
-        } else {
-            " AND d.lokasi_id=$2"
-        });
-    }
-    sql.push_str(" ORDER BY d.kode");
-    let mut q = sqlx::query(&sql);
-    if !kode.is_empty() {
-        q = q.bind(kode.to_ascii_uppercase());
+        q.push(" AND d.kode ILIKE ")
+            .push_bind(format!("%{}%", kode.to_ascii_uppercase()));
     }
     if let Some(lokasi) = lokasi {
-        q = q.bind(lokasi);
+        q.push(" AND d.lokasi_id=").push_bind(lokasi);
     }
-    let rows = match q.fetch_all(&pool).await {
+    q.push(" ORDER BY d.kode");
+    let rows = match q.build().fetch_all(&pool).await {
         Ok(r) => r,
         Err(_) => return auth_error(AuthError::Internal),
     };
@@ -332,7 +323,7 @@ async fn inventory_page(
                 <label for="kode">"Cari kode"</label><input id="kode" name="kode" value=kode/>
                 <label for="lokasi">"Lokasi"</label><select id="lokasi" name="lokasi">
                     <option value="">"Semua lokasi"</option>
-                    {locations.iter().map(|l| view! { <option value=l.try_get::<i64,_>("id").unwrap_or_default().to_string()>{l.try_get::<String,_>("nama").unwrap_or_default()}</option> }).collect_view()}
+                    {locations.iter().map(|l| view! { <option value={l.try_get::<i64,_>("id").unwrap_or_default().to_string()}>{l.try_get::<String,_>("nama").unwrap_or_default()}</option> }).collect_view()}
                 </select><button type="submit">"Cari"</button>
             </form>
             <h2>"Inventaris"</h2>
@@ -349,7 +340,7 @@ async fn inventory_page(
                 <form class="access-form" method="post" action="/lokasi-perangkat/perangkat">
                     <label for="dkode">"Kode inventaris"</label><input id="dkode" name="kode" required maxlength="32"/>
                     <label for="dnama">"Nama perangkat"</label><input id="dnama" name="nama" required maxlength="100"/>
-                    <label for="dloc">"Lokasi"</label><select id="dloc" name="lokasi_id">{locations.iter().map(|l| view! { <option value=l.try_get::<i64,_>("id").unwrap_or_default().to_string()>{l.try_get::<String,_>("nama").unwrap_or_default()}</option> }).collect_view()}</select>
+                    <label for="dloc">"Lokasi"</label><select id="dloc" name="lokasi_id">{locations.iter().map(|l| view! { <option value={l.try_get::<i64,_>("id").unwrap_or_default().to_string()}>{l.try_get::<String,_>("nama").unwrap_or_default()}</option> }).collect_view()}</select>
                     <button type="submit">"Tambah perangkat"</button>
                 </form>
             }.into_any() } else { view! { <span></span> }.into_any() }}
@@ -705,7 +696,7 @@ async fn assessment_page(
             let name=c.try_get::<String,_>("nama_tampil").unwrap_or_default();
             let kind=c.try_get::<String,_>("jenis").unwrap_or_default();
             let options=config_rows.iter().filter(|s| s.try_get::<i64,_>("versi_id").unwrap_or_default()==version && s.try_get::<i64,_>("id").unwrap_or_default()==cid).map(|s| view! {
-                <option value=s.try_get::<i64,_>("skala_id").unwrap_or_default().to_string()>{s.try_get::<String,_>("kode").unwrap_or_default()}" - "{s.try_get::<String,_>("label").unwrap_or_default()}</option>
+                <option value={s.try_get::<i64,_>("skala_id").unwrap_or_default().to_string()}>{s.try_get::<String,_>("kode").unwrap_or_default()}" - "{s.try_get::<String,_>("label").unwrap_or_default()}</option>
             }).collect_view();
             Some(view! { <label>{name}" ("{kind}")"</label><select name=format!("c-{cid}")><option value="">"Belum dipilih"</option>{options}</select> })
         }).collect_view();
@@ -734,8 +725,8 @@ async fn assessment_page(
             <p class="access-nav"><a href="/dasbor">"Kembali ke dasbor"</a></p>
             <h1>"Draf dan penilaian final"</h1>
             <form class="access-form" method="post" action="/penilaian">
-                <label for="perangkat">"Perangkat"</label><select id="perangkat" name="perangkat_id">{devices.iter().map(|d| view! { <option value=d.try_get::<i64,_>("id").unwrap_or_default().to_string()>{d.try_get::<String,_>("kode").unwrap_or_default()}" · "{d.try_get::<String,_>("nama").unwrap_or_default()}</option> }).collect_view()}</select>
-                <label for="versi">"Versi kriteria aktif"</label><select id="versi" name="versi_id">{versions.iter().map(|v| view! { <option value=v.try_get::<i64,_>("id").unwrap_or_default().to_string()>"Versi "{v.try_get::<i32,_>("nomor").unwrap_or_default()}</option> }).collect_view()}</select>
+                <label for="perangkat">"Perangkat"</label><select id="perangkat" name="perangkat_id">{devices.iter().map(|d| view! { <option value={d.try_get::<i64,_>("id").unwrap_or_default().to_string()}>{d.try_get::<String,_>("kode").unwrap_or_default()}" · "{d.try_get::<String,_>("nama").unwrap_or_default()}</option> }).collect_view()}</select>
+                <label for="versi">"Versi kriteria aktif"</label><select id="versi" name="versi_id">{versions.iter().map(|v| view! { <option value={v.try_get::<i64,_>("id").unwrap_or_default().to_string()}>"Versi "{v.try_get::<i32,_>("nomor").unwrap_or_default()}</option> }).collect_view()}</select>
                 <label for="referensi">"Referensi pemeriksaan"</label><input id="referensi" name="referensi" maxlength="200"/>
                 <button type="submit">"Buat draf"</button>
             </form>
