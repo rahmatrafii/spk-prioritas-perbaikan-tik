@@ -168,7 +168,7 @@ pub async fn seed_demo(pool: &PgPool) -> Result<(), AuthError> {
         .bind(evaluator_id)
         .fetch_optional(&mut *tx)
         .await?
-        .unwrap_or_else(|| 0);
+        .unwrap_or(0);
         if assessment_id != 0 {
             for (index, scale_code) in selected.into_iter().enumerate() {
                 let config_id: i64 = sqlx::query_scalar(
@@ -374,7 +374,7 @@ async fn create_location(
         .await
     {
         Ok(_) => Redirect::to("/lokasi-perangkat").into_response(),
-        Err(e) if matches!(e, sqlx::Error::Database(ref d) if d.is_unique_violation()) => {
+        Err(sqlx::Error::Database(ref d)) if d.is_unique_violation() => {
             AuthError::Conflict("Kode lokasi sudah digunakan.").into_response()
         }
         Err(_) => AuthError::Internal.into_response(),
@@ -402,7 +402,7 @@ async fn create_device(
         .await
     {
         Ok(_) => Redirect::to("/lokasi-perangkat").into_response(),
-        Err(e) if matches!(e, sqlx::Error::Database(ref d) if d.is_unique_violation()) => {
+        Err(sqlx::Error::Database(ref d)) if d.is_unique_violation() => {
             AuthError::Conflict("Kode inventaris sudah digunakan.").into_response()
         }
         Err(_) => AuthError::Internal.into_response(),
@@ -800,25 +800,37 @@ async fn save_assessment(
     }
     let version = row.try_get::<i64, _>("versi_id").unwrap_or_default();
     for (key, scale_text) in values {
-        if let Some(config_text) = key.strip_prefix("c-") {
-            if let (Ok(config), Ok(scale)) = (config_text.parse::<i64>(), scale_text.parse::<i64>())
+        if let Some(config_text) = key.strip_prefix("c-")
+            && let (Ok(config), Ok(scale)) = (config_text.parse::<i64>(), scale_text.parse::<i64>())
+        {
+            let valid: bool = sqlx::query_scalar(
+                "SELECT EXISTS(SELECT 1 FROM skala_penilaian s JOIN konfigurasi_kriteria c ON c.id=s.konfigurasi_id
+                 WHERE c.versi_id=$1 AND c.id=$2 AND s.id=$3)",
+            )
+            .bind(version)
+            .bind(config)
+            .bind(scale)
+            .fetch_one(&mut *tx)
+            .await
+            .unwrap_or(false);
+            if !valid {
+                return AuthError::Invalid(
+                    "Nilai dipilih dari versi atau kriteria yang tidak sesuai.",
+                )
+                .into_response();
+            }
+            if sqlx::query(
+                "INSERT INTO nilai_penilaian(penilaian_id,konfigurasi_id,skala_id) VALUES($1,$2,$3)
+                 ON CONFLICT(penilaian_id,konfigurasi_id) DO UPDATE SET skala_id=EXCLUDED.skala_id",
+            )
+            .bind(id)
+            .bind(config)
+            .bind(scale)
+            .execute(&mut *tx)
+            .await
+            .is_err()
             {
-                let valid: bool=sqlx::query_scalar(
-                    "SELECT EXISTS(SELECT 1 FROM skala_penilaian s JOIN konfigurasi_kriteria c ON c.id=s.konfigurasi_id
-                     WHERE c.versi_id=$1 AND c.id=$2 AND s.id=$3)"
-                ).bind(version).bind(config).bind(scale).fetch_one(&mut *tx).await.unwrap_or(false);
-                if !valid {
-                    return AuthError::Invalid(
-                        "Nilai dipilih dari versi atau kriteria yang tidak sesuai.",
-                    )
-                    .into_response();
-                }
-                if sqlx::query(
-                    "INSERT INTO nilai_penilaian(penilaian_id,konfigurasi_id,skala_id) VALUES($1,$2,$3)
-                     ON CONFLICT(penilaian_id,konfigurasi_id) DO UPDATE SET skala_id=EXCLUDED.skala_id"
-                ).bind(id).bind(config).bind(scale).execute(&mut *tx).await.is_err() {
-                    return AuthError::Internal.into_response();
-                }
+                return AuthError::Internal.into_response();
             }
         }
     }
