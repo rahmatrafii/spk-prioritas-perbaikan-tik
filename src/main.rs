@@ -5,7 +5,7 @@ use leptos::prelude::get_configuration;
 use leptos_axum::{LeptosRoutes, file_and_error_handler, generate_route_list};
 use spk_lab_tik::{
     app::{App, shell},
-    server::{auth, db},
+    server::{auth, db, operations},
 };
 
 #[tokio::main]
@@ -22,6 +22,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     if std::env::args().nth(1).as_deref() == Some("buat-akun-demo") {
         auth::buat_akun_demo(&pool).await?;
+        operations::seed_demo(&pool).await?;
         return Ok(());
     }
 
@@ -34,6 +35,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let app = Router::new()
         .route("/healthz", get(db::health))
         .merge(auth::routes())
+        .merge(operations::routes())
         .leptos_routes(&options, routes, move || shell(render_options.clone()))
         .fallback(file_and_error_handler(shell))
         .layer(Extension(pool))
