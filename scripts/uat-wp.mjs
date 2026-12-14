@@ -57,8 +57,10 @@ function savedCounts() {
                       (SELECT count(*) FROM kriteria_proses_wp), (SELECT count(*) FROM nilai_hasil_wp);`);
 }
 
-const version = Number(sql('SELECT id FROM versi_kriteria WHERE nomor=9001;'));
+const version = Number(sql("SELECT id FROM versi_kriteria WHERE nomor=9001 AND status='aktif';"));
 assert.ok(version > 0, 'Jalankan buat-akun-demo pada database uji.');
+const originalDevice = JSON.parse(sql(`SELECT json_build_object('name', nama, 'status', status)
+    FROM perangkat WHERE kode='PC-UJI-001';`));
 const [first, second] = sql(`SELECT DISTINCT ON (p.perangkat_id) p.id FROM penilaian p
     JOIN perangkat d ON d.id=p.perangkat_id WHERE p.versi_id=${version} AND p.status='final'
     AND d.kode IN ('PC-UJI-001', 'PC-UJI-002') ORDER BY p.perangkat_id, p.id;`).split(/\r?\n/).map(Number);
@@ -103,6 +105,7 @@ const incomplete = copyAssessment(second, 'final');
 const mixed = copyAssessment(second, 'final', newVersion);
 const scale = Number(sql(`SELECT n.skala_id FROM nilai_penilaian n JOIN konfigurasi_kriteria c ON c.id=n.konfigurasi_id
     WHERE n.penilaian_id=${second} AND c.urutan=3;`));
+const originalScale = sql(`SELECT nilai_numerik::text FROM skala_penilaian WHERE id=${scale};`);
 
 try {
     const counts = savedCounts();
@@ -126,7 +129,7 @@ try {
         assert.equal(response.status, 422);
         assert.match(await response.text(), /positif dan terhingga/);
     } finally {
-        sql(`UPDATE skala_penilaian SET nilai_numerik=5 WHERE id=${scale};`);
+        sql(`UPDATE skala_penilaian SET nilai_numerik='${originalScale}'::numeric WHERE id=${scale};`);
     }
     assert.equal(savedCounts(), counts);
     console.log('F-05 lulus: input tidak sah dan akses ditolak tanpa menyimpan proses.');
@@ -196,7 +199,8 @@ try {
     assert.match(await print.text(), /Peringkat perangkat.*Bobot kriteria.*Nilai penilaian/s);
     sql(`UPDATE hasil_wp SET kategori='Tinggi' WHERE proses_id=${processId} AND peringkat=1;`);
     try {
-        assert.match(await (await request(url, { cookie: leader })).text(), /Tinggi/);
+        const labeledDetail = await (await request(url, { cookie: leader })).text();
+        assert.match(labeledDetail.replace(/<!--.*?-->|<!>/gs, ''), /<td>Tinggi<\/td>/);
         const labeled = csvRows(await (await request(`${url}/csv`, { cookie: leader })).text());
         assert.equal(labeled[1][header.indexOf('kategori')], 'Tinggi');
     } finally {
@@ -209,5 +213,6 @@ try {
     sql(`DELETE FROM penilaian WHERE id IN (${draft}, ${duplicateDevice}, ${incomplete}, ${mixed});
         DELETE FROM versi_kriteria WHERE id=${newVersion};
         UPDATE versi_kriteria SET status='aktif' WHERE id=${version};
-        UPDATE perangkat SET nama='Komputer uji satu', status='aktif' WHERE kode='PC-UJI-001';`);
+        UPDATE perangkat SET nama='${originalDevice.name.replaceAll("'", "''")}',
+            status='${originalDevice.status}' WHERE kode='PC-UJI-001';`);
 }

@@ -359,7 +359,8 @@ pub(super) async fn run(
 
 const PROCESS_SELECT: &str = "SELECT p.id, p.versi_id, p.versi_nomor, p.versi_nama, p.pelaksana_nama,
        to_char(p.dihitung_pada AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') AS waktu,
-       (SELECT count(*) FROM hasil_wp h WHERE h.proses_id=p.id) AS jumlah FROM proses_wp p";
+       (SELECT count(*) FROM hasil_wp h WHERE h.proses_id=p.id) AS jumlah FROM proses_wp p
+       WHERE $1::bigint IS NULL OR p.id=$1 ORDER BY p.dihitung_pada DESC, p.id DESC";
 
 fn process_row(row: PgRow) -> Result<Process, sqlx::Error> {
     Ok(Process {
@@ -374,14 +375,15 @@ fn process_row(row: PgRow) -> Result<Process, sqlx::Error> {
 }
 
 pub(super) async fn history(pool: &PgPool) -> Result<Vec<Process>, sqlx::Error> {
-    sqlx::query(&format!("{PROCESS_SELECT} ORDER BY p.dihitung_pada DESC, p.id DESC"))
+    sqlx::query(PROCESS_SELECT)
+        .bind(None::<i64>)
         .try_map(process_row)
         .fetch_all(pool)
         .await
 }
 
 pub(super) async fn report(pool: &PgPool, id: i64) -> Result<Option<Report>, sqlx::Error> {
-    let Some(process) = sqlx::query(&format!("{PROCESS_SELECT} WHERE p.id=$1"))
+    let Some(process) = sqlx::query(PROCESS_SELECT)
         .bind(id)
         .try_map(process_row)
         .fetch_optional(pool)

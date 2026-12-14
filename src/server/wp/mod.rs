@@ -106,8 +106,11 @@ async fn selection_page(
     } else {
         StatusCode::OK
     };
-    let options = versions.into_iter().map(|(id, number, name)| view! {
-        <option value=id.to_string() selected=Some(id) == version>"Versi "{number}" · "{name}</option>
+    let options = versions.into_iter().map(|(id, number, name)| {
+        let selected = Some(id) == version;
+        view! {
+            <option value=id.to_string() selected=selected>"Versi "{number}" · "{name}</option>
+        }
     }).collect_view();
     let checkboxes = assessments.into_iter().map(|assessment| view! {
         <label class="wp-choice">
