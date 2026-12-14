@@ -5,7 +5,7 @@ use leptos::prelude::get_configuration;
 use leptos_axum::{LeptosRoutes, file_and_error_handler, generate_route_list};
 use spk_lab_tik::{
     app::{App, shell},
-    server::{auth, db, operations},
+    server::{auth, db, operations, wp},
 };
 
 #[tokio::main]
@@ -36,6 +36,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .route("/healthz", get(db::health))
         .merge(auth::routes())
         .merge(operations::routes())
+        .merge(wp::routes())
         .leptos_routes(&options, routes, move || shell(render_options.clone()))
         .fallback(file_and_error_handler(shell))
         .layer(Extension(pool))

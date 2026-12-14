@@ -1,5 +1,8 @@
 pub mod app;
 
+#[cfg(any(feature = "ssr", test))]
+pub mod weighted_product;
+
 #[cfg(feature = "ssr")]
 pub mod server;
 

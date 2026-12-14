@@ -128,3 +128,169 @@ a {
     margin: 0;
     color: #42536a;
 }
+
+.wp-selection {
+    min-inline-size: 0;
+    margin: 1.5rem 0 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid #c9d5e4;
+    border-radius: 0.75rem;
+    background: #fff;
+}
+
+.wp-selection legend {
+    font-weight: 700;
+}
+
+.wp-selection p {
+    margin-block: 0 0.5rem;
+}
+
+.wp-choice {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    gap: 0.75rem;
+    min-block-size: 2.75rem;
+    padding-block: 0.5rem;
+    border-block-start: 1px solid #c9d5e4;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.wp-choice input {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    margin: 0.25rem 0 0;
+    accent-color: #174985;
+}
+
+.wp-choice small,
+.wp-report small {
+    display: block;
+    color: #42536a;
+}
+
+.wp-report {
+    overflow-wrap: anywhere;
+}
+
+.wp-report header {
+    margin-block: 1.5rem;
+}
+
+.wp-report header p,
+.wp-assessment p {
+    margin-block: 0.25rem;
+}
+
+.wp-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.wp-table {
+    margin-block: 1.25rem;
+    overflow-x: auto;
+}
+
+.wp-table table {
+    inline-size: 100%;
+    min-inline-size: 24rem;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+.wp-table caption {
+    padding-block: 0.5rem;
+    background: #f4f6fb;
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-align: start;
+}
+
+.wp-table :is(th, td) {
+    padding: 0.5rem;
+    border-block-end: 1px solid #c9d5e4;
+    text-align: start;
+    vertical-align: top;
+}
+
+.wp-table thead {
+    background: #e8eef7;
+}
+
+.wp-number {
+    font-variant-numeric: tabular-nums;
+}
+
+.wp-assessment {
+    margin-block: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid #c9d5e4;
+    border-radius: 0.75rem;
+    background: #fff;
+}
+
+.wp-assessment h3 {
+    margin: 0;
+}
+
+.wp-values {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: 0.5rem 1rem;
+    margin-block-end: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.wp-values span {
+    display: block;
+}
+
+@media print {
+    main:has(.wp-report) {
+        max-inline-size: none;
+        padding: 0;
+    }
+
+    .wp-report {
+        color: #000;
+        background: #fff;
+        font-size: 10pt;
+    }
+
+    .wp-report-actions {
+        display: none;
+    }
+
+    .wp-report h1 {
+        font-size: 20pt;
+    }
+
+    .wp-report a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .wp-table {
+        overflow: visible;
+    }
+
+    .wp-table table {
+        min-inline-size: 0;
+    }
+
+    .wp-report header,
+    .wp-table tr,
+    .wp-values li {
+        break-inside: avoid;
+    }
+
+    .wp-report :is(h2, h3),
+    .wp-table caption {
+        break-after: avoid;
+    }
+}

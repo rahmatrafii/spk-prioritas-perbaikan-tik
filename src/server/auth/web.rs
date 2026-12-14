@@ -36,7 +36,7 @@ impl<S: Send + Sync> FromRequestParts<S> for Admin {
     }
 }
 
-fn page(title: &'static str, status: StatusCode, content: impl IntoView) -> Response {
+pub(in crate::server) fn page(title: &str, status: StatusCode, content: impl IntoView) -> Response {
     let html = view! {
         <html lang="id">
             <head>
@@ -62,7 +62,7 @@ fn page(title: &'static str, status: StatusCode, content: impl IntoView) -> Resp
         .into_response()
 }
 
-fn page_error(error: AuthError) -> Response {
+pub(in crate::server) fn page_error(error: AuthError) -> Response {
     if matches!(error, AuthError::Unauthenticated) {
         return redirect("/masuk", None);
     }
@@ -155,6 +155,7 @@ async fn dashboard(user: Result<SessionUser, AuthError>) -> Response {
     let inventory = user.require(Access::ManageDevices).is_ok();
     let configuration = user.require(Access::ReadConfiguration).is_ok();
     let assessments = user.require(Access::WriteAssessments).is_ok();
+    let results = user.require(Access::ReadResults).is_ok();
     page(
         "Dasbor",
         StatusCode::OK,
@@ -165,6 +166,7 @@ async fn dashboard(user: Result<SessionUser, AuthError>) -> Response {
             {inventory.then(|| view! { <p><a href="/lokasi-perangkat">"Lokasi dan perangkat"</a></p> })}
             {configuration.then(|| view! { <p><a href="/kriteria">"Kriteria dan skala"</a></p> })}
             {assessments.then(|| view! { <p><a href="/penilaian">"Penilaian"</a></p> })}
+            {results.then(|| view! { <p><a href="/hasil-wp">"Hasil WP"</a></p> })}
             <form method="post" action="/keluar">
                 <button type="submit" class="access-secondary">"Keluar"</button>
             </form>

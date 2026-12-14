@@ -30,6 +30,8 @@ Centang tugas setelah hasilnya dapat didemokan dan pemeriksaannya dicatat. Gunak
 
 **Untuk Rafi.** Pastikan proses WP yang tersimpan menautkan setiap hasil ke sumber penilaian dan versi kriteria. Jejak tersebut dipakai saat membentuk label, membandingkan hasil dengan narasumber, dan membuka kembali hasil lama saat demo.
 
+[Serah terima F-05 dan F-06, demo, dan UAT Alda](SERAH_TERIMA_ALDA_F05_F06.md)
+
 ## Rafi · Data lapangan dan F-07–F-12
 
 - [ ] **Data lapangan.** Konfirmasi izin dan sumber data bersama narasumber. Catat keputusan wawancara tentang 5–6 kriteria, skala, jenis benefit/cost, bobot, dan aturan kategori sebelum memasukkan aturan ke aplikasi. Siapkan minimal 60 penilaian perangkat nyata yang lengkap dan minimal 10 keputusan manual narasumber untuk pembandingan.

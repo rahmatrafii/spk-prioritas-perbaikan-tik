@@ -2,6 +2,8 @@ mod accounts;
 mod password;
 mod web;
 
+pub(super) use web::{page as protected_page, page_error};
+
 use std::{fmt, net::SocketAddr};
 
 use axum::{
