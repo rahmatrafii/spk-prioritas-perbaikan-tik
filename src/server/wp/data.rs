@@ -20,6 +20,7 @@ pub(super) struct Assessment {
 }
 
 pub(super) struct Process {
+    pub rule: Option<i64>,
     pub id: i64,
     pub version_id: i64,
     pub version_number: i32,
@@ -177,17 +178,23 @@ fn calculation_criteria(criteria: &[SourceCriterion]) -> Result<Vec<Criterion>, 
     if criteria.is_empty() {
         return Err("Versi ini belum mempunyai kriteria.".into());
     }
-    criteria.iter().map(|criterion| {
-        let weight = positive_number(&criterion.weight).ok_or_else(|| {
-            format!("Periksa bobot kriteria {}. Bobot harus positif dan terhingga.", criterion.code)
-        })?;
-        let direction = match criterion.kind.as_str() {
-            "benefit" => Direction::Benefit,
-            "cost" => Direction::Cost,
-            _ => return Err(format!("Periksa jenis kriteria {}.", criterion.code)),
-        };
-        Ok(Criterion { weight, direction })
-    }).collect()
+    criteria
+        .iter()
+        .map(|criterion| {
+            let weight = positive_number(&criterion.weight).ok_or_else(|| {
+                format!(
+                    "Periksa bobot kriteria {}. Bobot harus positif dan terhingga.",
+                    criterion.code
+                )
+            })?;
+            let direction = match criterion.kind.as_str() {
+                "benefit" => Direction::Benefit,
+                "cost" => Direction::Cost,
+                _ => return Err(format!("Periksa jenis kriteria {}.", criterion.code)),
+            };
+            Ok(Criterion { weight, direction })
+        })
+        .collect()
 }
 
 fn values_in_order(
@@ -196,9 +203,14 @@ fn values_in_order(
     values: Option<&HashMap<i64, String>>,
 ) -> Result<Vec<f64>, String> {
     let identify = || format!("Penilaian #{} ({})", assessment.id, assessment.code);
-    let values = values.filter(|values| values.len() == criteria.len()).ok_or_else(|| {
-        format!("{} harus memiliki satu nilai untuk setiap kriteria pada versi ini.", identify())
-    })?;
+    let values = values
+        .filter(|values| values.len() == criteria.len())
+        .ok_or_else(|| {
+            format!(
+                "{} harus memiliki satu nilai untuk setiap kriteria pada versi ini.",
+                identify()
+            )
+        })?;
     criteria.iter().map(|criterion| {
         values.get(&criterion.id).and_then(|value| positive_number(value)).ok_or_else(|| {
             format!("{} memiliki nilai yang kosong atau tidak sesuai skala pada kriteria {}. Nilai harus positif dan terhingga.", identify(), criterion.code)
@@ -220,7 +232,9 @@ pub(super) async fn candidates(
     let values = source_values(&mut conn, &ids).await?;
     let complete = assessments
         .into_iter()
-        .filter(|assessment| values_in_order(assessment, &criteria, values.get(&assessment.id)).is_ok())
+        .filter(|assessment| {
+            values_in_order(assessment, &criteria, values.get(&assessment.id)).is_ok()
+        })
         .collect();
     Ok((complete, None))
 }
@@ -353,17 +367,20 @@ pub(super) async fn run(
     .execute(&mut *tx)
     .await?;
 
+    super::super::learning::label_process(&mut tx, process_id, version).await?;
     tx.commit().await?;
     Ok(process_id)
 }
 
-const PROCESS_SELECT: &str = "SELECT p.id, p.versi_id, p.versi_nomor, p.versi_nama, p.pelaksana_nama,
+const PROCESS_SELECT: &str =
+    "SELECT p.id, p.aturan_id, p.versi_id, p.versi_nomor, p.versi_nama, p.pelaksana_nama,
        to_char(p.dihitung_pada AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') AS waktu,
        (SELECT count(*) FROM hasil_wp h WHERE h.proses_id=p.id) AS jumlah FROM proses_wp p
        WHERE $1::bigint IS NULL OR p.id=$1 ORDER BY p.dihitung_pada DESC, p.id DESC";
 
 fn process_row(row: PgRow) -> Result<Process, sqlx::Error> {
     Ok(Process {
+        rule: row.try_get("aturan_id")?,
         id: row.try_get("id")?,
         version_id: row.try_get("versi_id")?,
         version_number: row.try_get("versi_nomor")?,
@@ -412,10 +429,13 @@ pub(super) async fn report(pool: &PgPool, id: i64) -> Result<Option<Report>, sql
 
     let mut results = sqlx::query(
         "SELECT id, penilaian_id, perangkat_id, perangkat_kode, perangkat_nama,
-                to_char(tanggal_pemeriksaan, 'YYYY-MM-DD') AS tanggal, s, v, peringkat, kategori
-         FROM hasil_wp WHERE proses_id=$1 ORDER BY peringkat, perangkat_id",
+                to_char(tanggal_pemeriksaan, 'YYYY-MM-DD') AS tanggal, s, v, peringkat,
+                COALESCE(l.kategori,h.kategori) AS kategori
+         FROM hasil_wp h LEFT JOIN label_hasil_wp l ON l.hasil_id=h.id AND l.aturan_id=$2
+         WHERE proses_id=$1 ORDER BY peringkat, perangkat_id",
     )
     .bind(id)
+    .bind(process.rule)
     .try_map(|row: PgRow| {
         Ok(ResultRow {
             id: row.try_get("id")?,
@@ -446,7 +466,11 @@ pub(super) async fn report(pool: &PgPool, id: i64) -> Result<Option<Report>, sql
         .map(|(result, config, number, scale_code, scale_label)| {
             (
                 (result, config),
-                ReportValue { number, scale_code, scale_label },
+                ReportValue {
+                    number,
+                    scale_code,
+                    scale_label,
+                },
             )
         })
         .collect();

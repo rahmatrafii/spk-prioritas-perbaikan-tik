@@ -1,4 +1,5 @@
 pub mod app;
+mod icons;
 
 #[cfg(any(feature = "ssr", test))]
 pub mod weighted_product;

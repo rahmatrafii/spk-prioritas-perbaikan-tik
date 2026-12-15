@@ -1,3 +1,7 @@
+use crate::{
+    icons::{brand, icon},
+    server::ui::workspace,
+};
 use axum::{
     Extension, Form, Router,
     extract::{DefaultBodyLimit, FromRequestParts, Path},
@@ -5,8 +9,11 @@ use axum::{
     response::{Html, IntoResponse, Redirect, Response},
     routing::{get, post},
 };
+use base64::{Engine, engine::general_purpose::STANDARD};
 use leptos::prelude::*;
+use ring::digest::{SHA256, digest};
 use sqlx::PgPool;
+use std::sync::LazyLock;
 
 use super::{
     Access, AuthConfig, AuthError, Role, SameOrigin, SessionUser,
@@ -17,7 +24,7 @@ pub fn routes<S: Clone + Send + Sync + 'static>() -> Router<S> {
     Router::new()
         .route("/masuk", get(login_page).post(login))
         .route("/keluar", post(logout))
-        .route("/dasbor", get(dashboard))
+        .route("/dasbor", get(crate::server::dashboard::index))
         .route("/akun", get(accounts_page))
         .route("/akun/baru", get(new_account).post(create_account))
         .route("/akun/{id}", get(edit_account).post(update_account))
@@ -37,6 +44,28 @@ impl<S: Send + Sync> FromRequestParts<S> for Admin {
 }
 
 pub(in crate::server) fn page(title: &str, status: StatusCode, content: impl IntoView) -> Response {
+    document(
+        title,
+        status,
+        view! { <main class="access-page">{content}</main> },
+    )
+}
+
+// Authorize only the embedded UI helper. HTML parsers normalize CRLF to LF.
+static SCRIPT: &str = include_str!("../ui.js");
+static CSP: LazyLock<String> = LazyLock::new(|| {
+    let code = SCRIPT.replace("\r\n", "\n");
+    let hash = STANDARD.encode(digest(&SHA256, code.as_bytes()));
+    format!(
+        "default-src 'none'; style-src 'self'; script-src 'sha256-{hash}'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
+    )
+});
+
+pub(in crate::server) fn document(
+    title: &str,
+    status: StatusCode,
+    content: impl IntoView,
+) -> Response {
     let html = view! {
         <html lang="id">
             <head>
@@ -46,7 +75,8 @@ pub(in crate::server) fn page(title: &str, status: StatusCode, content: impl Int
                 <link rel="stylesheet" href="/pkg/spk-lab-tik.css"/>
             </head>
             <body>
-                <main class="access-page">{content}</main>
+                {content}
+                <script inner_html=SCRIPT></script>
             </body>
         </html>
     }
@@ -55,7 +85,7 @@ pub(in crate::server) fn page(title: &str, status: StatusCode, content: impl Int
         status,
         [
             (header::CACHE_CONTROL, "no-store"),
-            (header::CONTENT_SECURITY_POLICY, "default-src 'none'; style-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"),
+            (header::CONTENT_SECURITY_POLICY, CSP.as_str()),
         ],
         Html(format!("<!doctype html>{html}")),
     )
@@ -70,9 +100,10 @@ pub(in crate::server) fn page_error(error: AuthError) -> Response {
         "Akses akun",
         error.status(),
         view! {
+            {brand("/")}
             <h1>"Akses akun"</h1>
             <p role="alert">{error.to_string()}</p>
-            <a href="/dasbor">"Kembali ke dasbor"</a>
+            <a class="access-button" href="/dasbor">{icon("arrow-left")}"Kembali ke dasbor"</a>
         },
     )
 }
@@ -101,15 +132,16 @@ fn login_form(username: String, error: Option<(StatusCode, String)>) -> Response
         "Masuk",
         status,
         view! {
-            <p class="access-nav"><a href="/">"SPK Lab TIK"</a></p>
+            {brand("/")}
             <h1>"Masuk"</h1>
+            <p>"Gunakan akun yang diberikan oleh Admin."</p>
             {error.map(|(_, message)| view! { <p class="access-error" role="alert">{message}</p> })}
-            <form class="access-form" method="post" action="/masuk">
+            <form class="access-form sign-in" method="post" action="/masuk">
                 <label for="username">"Nama pengguna"</label>
-                <input id="username" name="username" value=username autocomplete="username" maxlength="64" required/>
+                <div class="field-icon">{icon("user-round")}<input id="username" name="username" value=username autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required/></div>
                 <label for="password">"Kata sandi"</label>
-                <input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required/>
-                <button type="submit">"Masuk"</button>
+                <div class="field-icon">{icon("lock-keyhole")}<input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required/></div>
+                <button type="submit">"Masuk"{icon("log-in")}</button>
             </form>
         },
     )
@@ -146,61 +178,36 @@ async fn logout(
     Ok(redirect("/masuk", Some(config.cookie("", 0)?)))
 }
 
-async fn dashboard(user: Result<SessionUser, AuthError>) -> Response {
-    let user = match user {
-        Ok(user) => user,
-        Err(error) => return page_error(error),
-    };
-    let manage_accounts = user.require(Access::ManageAccounts).is_ok();
-    let inventory = user.require(Access::ManageDevices).is_ok();
-    let configuration = user.require(Access::ReadConfiguration).is_ok();
-    let assessments = user.require(Access::WriteAssessments).is_ok();
-    let results = user.require(Access::ReadResults).is_ok();
-    page(
-        "Dasbor",
-        StatusCode::OK,
-        view! {
-            <h1>"Dasbor"</h1>
-            <p>{user.name} " · " {user.role.name()}</p>
-            {manage_accounts.then(|| view! { <p><a href="/akun">"Kelola akun"</a></p> })}
-            {inventory.then(|| view! { <p><a href="/lokasi-perangkat">"Lokasi dan perangkat"</a></p> })}
-            {configuration.then(|| view! { <p><a href="/kriteria">"Kriteria dan skala"</a></p> })}
-            {assessments.then(|| view! { <p><a href="/penilaian">"Penilaian"</a></p> })}
-            {results.then(|| view! { <p><a href="/hasil-wp">"Hasil WP"</a></p> })}
-            <form method="post" action="/keluar">
-                <button type="submit" class="access-secondary">"Keluar"</button>
-            </form>
-        },
-    )
-}
-
 async fn accounts_page(
     admin: Result<Admin, AuthError>,
     Extension(pool): Extension<PgPool>,
 ) -> Response {
-    if let Err(error) = admin {
-        return page_error(error);
-    }
+    let admin = match admin {
+        Ok(Admin(user)) => user,
+        Err(e) => return page_error(e),
+    };
     let accounts = match accounts::list(&pool).await {
         Ok(accounts) => accounts,
         Err(error) => return page_error(error),
     };
-    page(
+    workspace(
+        &admin,
+        "/akun",
         "Kelola akun",
         StatusCode::OK,
         view! {
-            <p class="access-nav"><a href="/dasbor">"Kembali ke dasbor"</a></p>
-            <h1>"Kelola akun"</h1>
-            <p><a class="access-button" href="/akun/baru">"Tambah akun"</a></p>
-            <ul class="access-list">
+            <div class="heading">
+                <div><h1>"Kelola akun"</h1><p>"Atur peran dan akses setiap pengguna."</p></div>
+                <a class="access-button" href="/akun/baru">{icon("plus")}"Tambah akun"</a>
+            </div>
+            <ul class="access-list accounts">
                 {accounts.into_iter().map(|account| view! {
                     <li>
-                        <div>
-                            <a href=format!("/akun/{}", account.id)>{account.name}</a>
-                            <p>{account.username} " · " {account.role.name()} " · "
-                                {if account.active { "Aktif" } else { "Nonaktif" }}
-                            </p>
-                        </div>
+                        <span class="avatar">{icon("user-round")}</span>
+                        <div><strong>{account.name}</strong><p>{account.username}</p></div>
+                        <span>{account.role.name()}</span>
+                        <span class="inv-state" class:inv-archived=!account.active>{if account.active { "Aktif" } else { "Nonaktif" }}</span>
+                        <a class="row-link" href=format!("/akun/{}",account.id)>{icon("pencil")}"Ubah"</a>
                     </li>
                 }).collect_view()}
             </ul>
@@ -208,7 +215,12 @@ async fn accounts_page(
     )
 }
 
-fn account_form(account: Account, edit: bool, error: Option<AuthError>) -> Response {
+fn account_form(
+    admin: &SessionUser,
+    account: Account,
+    edit: bool,
+    error: Option<AuthError>,
+) -> Response {
     let title = if edit { "Ubah akun" } else { "Tambah akun" };
     let action = if edit {
         format!("/akun/{}", account.id)
@@ -216,11 +228,13 @@ fn account_form(account: Account, edit: bool, error: Option<AuthError>) -> Respo
         "/akun/baru".into()
     };
     let status = error.as_ref().map_or(StatusCode::OK, AuthError::status);
-    page(
+    workspace(
+        admin,
+        "/akun",
         title,
         status,
         view! {
-            <p class="access-nav"><a href="/akun">"Kembali ke daftar akun"</a></p>
+            <p class="access-nav"><a href="/akun">{icon("arrow-left")}"Kembali ke daftar akun"</a></p>
             <h1>{title}</h1>
             {error.map(|error| view! { <p class="access-error" role="alert">{error.to_string()}</p> })}
             <form class="access-form" method="post" action=action>
@@ -256,7 +270,7 @@ fn account_form(account: Account, edit: bool, error: Option<AuthError>) -> Respo
                 <small id="password-help">
                     {if edit { "Minimal 12 karakter. Kosongkan untuk memakai kata sandi saat ini." } else { "Minimal 12 karakter." }}
                 </small>
-                <button type="submit">{if edit { "Simpan perubahan" } else { "Tambah akun" }}</button>
+                <button type="submit">{icon(if edit {"save"}else{"plus"})}{if edit { "Simpan perubahan" } else { "Tambah akun" }}</button>
             </form>
         },
     )
@@ -264,7 +278,8 @@ fn account_form(account: Account, edit: bool, error: Option<AuthError>) -> Respo
 
 async fn new_account(admin: Result<Admin, AuthError>) -> Response {
     match admin {
-        Ok(_) => account_form(
+        Ok(Admin(user)) => account_form(
+            &user,
             Account {
                 id: 0,
                 username: String::new(),
@@ -294,7 +309,7 @@ async fn create_account(
     };
     match accounts::create(&pool, &admin, form).await {
         Ok(()) => redirect("/akun", None),
-        Err(error) => account_form(draft, false, Some(error)),
+        Err(error) => account_form(&admin, draft, false, Some(error)),
     }
 }
 
@@ -303,11 +318,12 @@ async fn edit_account(
     Path(id): Path<i64>,
     Extension(pool): Extension<PgPool>,
 ) -> Response {
-    if let Err(error) = admin {
-        return page_error(error);
-    }
+    let admin = match admin {
+        Ok(Admin(user)) => user,
+        Err(e) => return page_error(e),
+    };
     match accounts::get(&pool, id).await {
-        Ok(account) => account_form(account, true, None),
+        Ok(account) => account_form(&admin, account, true, None),
         Err(error) => page_error(error),
     }
 }
@@ -328,6 +344,6 @@ async fn update_account(
     draft.active = form.active;
     match accounts::update(&pool, &admin, id, form).await {
         Ok(()) => redirect("/akun", None),
-        Err(error) => account_form(draft, true, Some(error)),
+        Err(error) => account_form(&admin, draft, true, Some(error)),
     }
 }

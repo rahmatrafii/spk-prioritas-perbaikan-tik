@@ -1,3 +1,4 @@
+use crate::{icons::icon, server::ui::workspace};
 mod data;
 
 use std::collections::{HashMap, HashSet};
@@ -39,22 +40,28 @@ async fn history_page(
     };
     let empty = history.is_empty();
     let entries = history.into_iter().map(|process| view! {
-        <li>
-            <a href=format!("/hasil-wp/{}", process.id)><strong>"Proses #"{process.id}</strong></a>
-            <p>{process.time}" UTC · "{process.count}" alternatif"</p>
+        <li class="wp-history">
+            <span class="chip-icon">{icon("file-text")}</span>
+            <div><strong>"Proses #"{process.id}</strong><p>{process.time}" UTC · "{process.count}" alternatif"</p></div>
             <p>"Versi "{process.version_number}" · "{process.version_name}</p>
+            <a class="row-link" href=format!("/hasil-wp/{}", process.id) aria-label=format!("Buka proses #{}",process.id)>"Buka"{icon("chevron-right")}</a>
         </li>
     }).collect_view();
-    protected_page("Hasil WP", StatusCode::OK, view! {
-        <p class="access-nav"><a href="/dasbor">"Kembali ke dasbor"</a></p>
-        <h1>"Hasil WP"</h1>
-        {user.require(Access::RunWeightedProduct).is_ok().then(|| view! {
-            <p><a class="access-button" href="/hasil-wp/hitung">"Hitung Weighted Product"</a></p>
-        })}
-        <h2>"Riwayat proses"</h2>
-        {empty.then(|| view! { <p role="status">"Belum ada proses WP yang tersimpan."</p> })}
-        {(!empty).then(|| view! { <ul class="access-list">{entries}</ul> })}
-    })
+    workspace(
+        &user,
+        "/hasil-wp",
+        "Hasil WP",
+        StatusCode::OK,
+        view! {
+            <div class="heading"><div><h1>"Hasil WP"</h1><p>"Buka peringkat, bobot dan laporan dari setiap perhitungan."</p></div>
+            {user.require(Access::RunWeightedProduct).is_ok().then(|| view! {
+                <a class="access-button" href="/hasil-wp/hitung">{icon("calculator")}"Hitung Weighted Product"</a>
+            })}
+            </div><h2>"Riwayat proses"</h2>
+            {empty.then(|| view! { <p role="status">"Belum ada proses WP yang tersimpan."</p> })}
+            {(!empty).then(|| view! { <ul class="access-list">{entries}</ul> })}
+        },
+    )
 }
 
 #[derive(Deserialize)]
@@ -67,13 +74,15 @@ async fn run_page(
     Extension(pool): Extension<PgPool>,
     Query(query): Query<VersionQuery>,
 ) -> Response {
-    if let Err(error) = user.and_then(|user| user.require(Access::RunWeightedProduct)) {
-        return page_error(error);
-    }
-    selection_page(&pool, query.versi, &[], None).await
+    let user = match user.and_then(|u| u.require(Access::RunWeightedProduct).map(|()| u)) {
+        Ok(u) => u,
+        Err(e) => return page_error(e),
+    };
+    selection_page(&user, &pool, query.versi, &[], None).await
 }
 
 async fn selection_page(
+    user: &SessionUser,
     pool: &PgPool,
     requested_version: Option<i64>,
     checked: &[i64],
@@ -99,19 +108,25 @@ async fn selection_page(
         },
         None => (Vec::new(), None),
     };
-    let devices: HashSet<_> = assessments.iter().map(|assessment| assessment.device_id).collect();
+    let devices: HashSet<_> = assessments
+        .iter()
+        .map(|assessment| assessment.device_id)
+        .collect();
     let can_run = devices.len() >= 2;
     let status = if error.is_some() {
         StatusCode::UNPROCESSABLE_ENTITY
     } else {
         StatusCode::OK
     };
-    let options = versions.into_iter().map(|(id, number, name)| {
-        let selected = Some(id) == version;
-        view! {
-            <option value=id.to_string() selected=selected>"Versi "{number}" · "{name}</option>
-        }
-    }).collect_view();
+    let options = versions
+        .into_iter()
+        .map(|(id, number, name)| {
+            let selected = Some(id) == version;
+            view! {
+                <option value=id.to_string() selected=selected>"Versi "{number}" · "{name}</option>
+            }
+        })
+        .collect_view();
     let checkboxes = assessments.into_iter().map(|assessment| view! {
         <label class="wp-choice">
             <input type="checkbox" name="penilaian" value=assessment.id.to_string()
@@ -122,32 +137,38 @@ async fn selection_page(
             </span>
         </label>
     }).collect_view();
-    protected_page("Hitung Weighted Product", status, view! {
-        <p class="access-nav"><a href="/hasil-wp">"Kembali ke hasil WP"</a></p>
-        <h1>"Hitung Weighted Product"</h1>
-        {error.map(|message| view! { <p class="access-error" role="alert">{message}</p> })}
-        {version.is_none().then(|| view! { <p role="status">"Belum ada penilaian final. "<a href="/penilaian">"Buka penilaian"</a>" untuk memfinalisasi pemeriksaan."</p> })}
-        {version.map(|id| view! {
-            <form class="access-form" method="get" action="/hasil-wp/hitung" aria-label="Saring penilaian final">
-                <label for="wp-version">"Versi kriteria"</label>
-                <select id="wp-version" name="versi">{options}</select>
-                <button type="submit" class="access-secondary">"Tampilkan penilaian"</button>
-            </form>
-            {config_error.map(|message| view! { <p class="access-error" role="alert">{message}</p> })}
-            {(!can_run).then(|| view! { <p role="status">"Versi ini memerlukan penilaian final lengkap dari minimal dua perangkat berbeda."</p> })}
-            {can_run.then(|| view! {
-                <form method="post" action="/hasil-wp/hitung" aria-label="Hitung WP dari pilihan penilaian">
-                    <input type="hidden" name="versi" value=id.to_string()/>
-                    <fieldset class="wp-selection" aria-describedby="wp-selection-help">
-                        <legend>"Penilaian final lengkap"</legend>
-                        <p id="wp-selection-help">"Pilih minimal dua perangkat. Gunakan satu penilaian per perangkat."</p>
-                        {checkboxes}
-                    </fieldset>
-                    <button type="submit">"Jalankan perhitungan"</button>
+    workspace(
+        user,
+        "/hasil-wp",
+        "Hitung Weighted Product",
+        status,
+        view! {
+            <p class="access-nav"><a href="/hasil-wp">{icon("arrow-left")}"Kembali ke hasil WP"</a></p>
+            <h1>"Hitung Weighted Product"</h1>
+            {error.map(|message| view! { <p class="access-error" role="alert">{message}</p> })}
+            {version.is_none().then(|| view! { <p role="status">"Belum ada penilaian final. "<a href="/penilaian">"Buka penilaian"</a>" untuk memfinalisasi pemeriksaan."</p> })}
+            {version.map(|id| view! {
+                <form class="access-form wp-filter" method="get" action="/hasil-wp/hitung" aria-label="Saring penilaian final">
+                    <label for="wp-version">"Versi kriteria"</label>
+                    <select id="wp-version" name="versi">{options}</select>
+                    <button type="submit" class="access-secondary">{icon("list-filter")}"Tampilkan penilaian"</button>
                 </form>
+                {config_error.map(|message| view! { <p class="access-error" role="alert">{message}</p> })}
+                {(!can_run).then(|| view! { <p role="status">"Versi ini memerlukan penilaian final lengkap dari minimal dua perangkat berbeda."</p> })}
+                {can_run.then(|| view! {
+                    <form method="post" action="/hasil-wp/hitung" aria-label="Hitung WP dari pilihan penilaian">
+                        <input type="hidden" name="versi" value=id.to_string()/>
+                        <fieldset class="wp-selection" aria-describedby="wp-selection-help">
+                            <legend>"Penilaian final lengkap"</legend>
+                            <p id="wp-selection-help">"Pilih minimal dua perangkat. Gunakan satu penilaian per perangkat."</p>
+                            {checkboxes}
+                        </fieldset>
+                        <button type="submit">{icon("calculator")}"Jalankan perhitungan"</button>
+                    </form>
+                })}
             })}
-        })}
-    })
+        },
+    )
 }
 
 fn parse_selection(fields: Vec<(String, String)>) -> Result<(i64, Vec<i64>), AuthError> {
@@ -176,7 +197,7 @@ async fn run_wp(
     match data::run(&pool, &user, version, &ids).await {
         Ok(id) => Ok(Redirect::to(&format!("/hasil-wp/{id}")).into_response()),
         Err(RunError::Invalid(error)) => {
-            Ok(selection_page(&pool, Some(version), &ids, Some(error)).await)
+            Ok(selection_page(&user, &pool, Some(version), &ids, Some(error)).await)
         }
         Err(RunError::Database(error)) => Err(error.into()),
     }
@@ -224,7 +245,7 @@ async fn render_report(
                 StatusCode::NOT_FOUND,
                 view! {
                     <h1>"Proses WP tidak ditemukan"</h1>
-                    <p><a href="/hasil-wp">"Kembali ke hasil WP"</a></p>
+                    <p><a href="/hasil-wp">{icon("arrow-left")}"Kembali ke hasil WP"</a></p>
                 },
             );
         }
@@ -274,51 +295,61 @@ async fn render_report(
             </section>
         }
     }).collect_view();
-    protected_page("Laporan Weighted Product", StatusCode::OK, view! {
-        <article class="wp-report">
-            <div class="wp-report-actions">
-                <p class="access-nav"><a href={if printing { format!("/hasil-wp/{id}") } else { "/hasil-wp".into() }}>
-                    {if printing { "Kembali ke rincian" } else { "Kembali ke hasil WP" }}
-                </a></p>
-                {printing.then(|| view! { <p>"Pilih Cetak di browser atau tekan Ctrl+P (⌘P di Mac)."</p> })}
-                {(!printing).then(|| view! {
-                    <div class="wp-buttons">
-                        <a class="access-button" href=format!("/hasil-wp/{id}/cetak")>"Cetak laporan"</a>
-                        {can_export.then(|| view! {
-                            <a class="access-button access-secondary" href=format!("/hasil-wp/{id}/csv")>"Unduh CSV"</a>
-                        })}
-                    </div>
-                })}
-            </div>
-            <header>
-                <h1>"Proses WP #"{id}</h1>
-                <p>"Versi "{process.version_number}" · "{process.version_name}</p>
-                <p>{process.time}" UTC · "{process.actor}" · "{process.count}" alternatif"</p>
-            </header>
-            <div class="wp-table" tabindex="0" role="region" aria-labelledby="wp-ranking">
-                <table>
-                    <caption id="wp-ranking">"Peringkat perangkat"</caption>
-                    <thead><tr>
-                        <th scope="col">"Peringkat"</th><th scope="col">"Perangkat"</th>
-                        <th scope="col">"Skor"</th><th scope="col">"Kategori"</th>
-                    </tr></thead>
-                    <tbody>{ranking}</tbody>
-                </table>
-            </div>
-            <div class="wp-table" tabindex="0" role="region" aria-labelledby="wp-weights">
-                <table>
-                    <caption id="wp-weights">"Bobot kriteria"</caption>
-                    <thead><tr>
-                        <th scope="col">"Kriteria"</th><th scope="col">"Jenis"</th>
-                        <th scope="col">"Bobot asli"</th><th scope="col">"Bobot normal"</th>
-                    </tr></thead>
-                    <tbody>{weights}</tbody>
-                </table>
-            </div>
-            <h2>"Nilai penilaian"</h2>
-            {assessments}
-        </article>
-    })
+    workspace(
+        &user,
+        "/hasil-wp",
+        "Laporan Weighted Product",
+        StatusCode::OK,
+        view! {
+            <article class="wp-report">
+                <div class="wp-report-actions">
+                    <p class="access-nav"><a href={if printing { format!("/hasil-wp/{id}") } else { "/hasil-wp".into() }}>
+                        {icon("arrow-left")}{if printing { "Kembali ke rincian" } else { "Kembali ke hasil WP" }}
+                    </a></p>
+                    {printing.then(|| view! { <p>"Pilih Cetak di browser atau tekan Ctrl+P (⌘P di Mac)."</p> })}
+                    {(!printing).then(|| view! {
+                        <div class="wp-buttons">
+                            <a class="access-button" href=format!("/hasil-wp/{id}/cetak")>{icon("printer")}"Cetak laporan"</a>
+                            {user.require(Access::ManageConfiguration).is_ok().then(||view!{
+                                <a class="access-button access-secondary" href=format!("/hasil-wp/{id}/label")>{icon("database")}"Label dan dataset"</a>
+                            })}
+                            {can_export.then(|| view! {
+                                <a class="access-button access-secondary" href=format!("/hasil-wp/{id}/csv")>{icon("download")}"Unduh CSV"</a>
+                            })}
+                        </div>
+                    })}
+                </div>
+                <header>
+                    <h1>"Proses WP #"{id}</h1>
+                    <p>"Versi "{process.version_number}" · "{process.version_name}</p>
+                    {process.rule.map(|r| view!{<p>{format!("Aturan label #{r} · ambang S")}</p>})}
+                    <p>{process.time}" UTC · "{process.actor}" · "{process.count}" alternatif"</p>
+                </header>
+                <div class="wp-table" tabindex="0" role="region" aria-labelledby="wp-ranking">
+                    <table>
+                        <caption id="wp-ranking">"Peringkat perangkat"</caption>
+                        <thead><tr>
+                            <th scope="col">"Peringkat"</th><th scope="col">"Perangkat"</th>
+                            <th scope="col">"Skor"</th><th scope="col">"Kategori"</th>
+                        </tr></thead>
+                        <tbody>{ranking}</tbody>
+                    </table>
+                </div>
+                <div class="wp-table" tabindex="0" role="region" aria-labelledby="wp-weights">
+                    <table>
+                        <caption id="wp-weights">"Bobot kriteria"</caption>
+                        <thead><tr>
+                            <th scope="col">"Kriteria"</th><th scope="col">"Jenis"</th>
+                            <th scope="col">"Bobot asli"</th><th scope="col">"Bobot normal"</th>
+                        </tr></thead>
+                        <tbody>{weights}</tbody>
+                    </table>
+                </div>
+                <h2>"Nilai penilaian"</h2>
+                <div class="value-grid">{assessments}</div>
+            </article>
+        },
+    )
 }
 
 async fn download_csv(
@@ -373,14 +404,30 @@ fn csv_row(csv: &mut String, fields: &[String]) {
 fn csv(report: &Report) -> String {
     let mut csv = String::from("\u{feff}");
     let mut columns = [
-        "proses_id", "waktu_utc", "versi_id", "versi_nomor", "versi_nama", "peringkat",
-        "hasil_id", "perangkat_id", "perangkat_kode", "perangkat_nama", "penilaian_id",
-        "tanggal_pemeriksaan", "S", "V", "kategori",
+        "proses_id",
+        "waktu_utc",
+        "versi_id",
+        "versi_nomor",
+        "versi_nama",
+        "peringkat",
+        "hasil_id",
+        "perangkat_id",
+        "perangkat_kode",
+        "perangkat_nama",
+        "penilaian_id",
+        "tanggal_pemeriksaan",
+        "S",
+        "V",
+        "kategori",
+        "aturan_label_id",
     ]
     .map(str::to_owned)
     .to_vec();
     columns.extend(
-        report.criteria.iter().map(|criterion| format!("nilai {}", criterion.code)),
+        report
+            .criteria
+            .iter()
+            .map(|criterion| format!("nilai {}", criterion.code)),
     );
     csv_row(&mut csv, &columns);
     let process = &report.process;
@@ -401,6 +448,7 @@ fn csv(report: &Report) -> String {
             score_text(result.s),
             score_text(result.v),
             result.category.clone().unwrap_or_default(),
+            process.rule.map(|r| r.to_string()).unwrap_or_default(),
         ];
         row.extend(result.values.iter().map(|value| value.number.clone()));
         csv_row(&mut csv, &row);
@@ -417,7 +465,10 @@ mod tests {
         let fields = [("versi", "1"), ("penilaian", "10"), ("penilaian", "20")];
         let parse = |fields: &[(&str, &str)]| {
             parse_selection(
-                fields.iter().map(|(name, value)| ((*name).into(), (*value).into())).collect(),
+                fields
+                    .iter()
+                    .map(|(name, value)| ((*name).into(), (*value).into()))
+                    .collect(),
             )
         };
         let (version, selection) = parse(&fields).unwrap();
@@ -433,9 +484,6 @@ mod tests {
             &mut csv,
             &["Lab É, \"A\"".into(), " =2+3".into(), "0.666667".into()],
         );
-        assert_eq!(
-            csv,
-            "\"Lab É, \"\"A\"\"\",\"' =2+3\",\"0.666667\"\r\n"
-        );
+        assert_eq!(csv, "\"Lab É, \"\"A\"\"\",\"' =2+3\",\"0.666667\"\r\n");
     }
 }

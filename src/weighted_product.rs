@@ -88,7 +88,10 @@ pub fn calculate(
     let mut scores = Vec::with_capacity(alternatives.len());
     for (alternative_index, alternative) in alternatives.iter().enumerate() {
         if alternative.values.len() != criteria.len()
-            || alternative.values.iter().any(|&value| !positive_finite(value))
+            || alternative
+                .values
+                .iter()
+                .any(|&value| !positive_finite(value))
         {
             return Err(Error::InvalidValues);
         }
@@ -126,8 +129,7 @@ pub fn calculate(
         // Compare each group with its highest score, so a chain of close scores cannot extend a tie.
         let anchor = scores[start].v;
         let end = start
-            + scores[start..]
-                .partition_point(|score| (anchor - score.v) / anchor <= TIE_TOLERANCE);
+            + scores[start..].partition_point(|score| (anchor - score.v) / anchor <= TIE_TOLERANCE);
         for score in &mut scores[start..end] {
             score.rank = (start + 1) as i32;
         }
@@ -241,7 +243,10 @@ mod tests {
                 criterion(f64::MAX, Direction::Benefit),
                 criterion(f64::MAX, Direction::Benefit),
             ],
-            &[alternative(1, &[1e308, 1e308]), alternative(2, &[1e308, 1e308])],
+            &[
+                alternative(1, &[1e308, 1e308]),
+                alternative(2, &[1e308, 1e308]),
+            ],
         )
         .unwrap();
         assert_eq!(result.normalized_weights, [0.5, 0.5]);

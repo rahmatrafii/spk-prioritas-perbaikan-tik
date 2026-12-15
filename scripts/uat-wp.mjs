@@ -189,6 +189,10 @@ try {
 
     const archive = await request(`/lokasi-perangkat/perangkat/${rows[0][header.indexOf('perangkat_id')]}/arsip`, { cookie: admin, form: new URLSearchParams() });
     assert.equal(archive.status, 303);
+    // F-03 mengunci draf yang masih dirujuk oleh penilaian uji versi campuran.
+    const locked = await request(`/kriteria/${newVersion}/aktifkan`, { cookie: admin, form: new URLSearchParams() });
+    assert.equal(locked.status, 409);
+    sql(`DELETE FROM penilaian WHERE id=${mixed} AND versi_id=${newVersion};`);
     const activate = await request(`/kriteria/${newVersion}/aktifkan`, { cookie: admin, form: new URLSearchParams() });
     assert.equal(activate.status, 303);
     sql("UPDATE perangkat SET nama='Nama setelah pengarsipan' WHERE kode='PC-UJI-001';");
