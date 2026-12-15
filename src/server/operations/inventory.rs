@@ -26,6 +26,16 @@ pub(super) fn routes<S: Clone + Send + Sync + 'static>() -> Router<S> {
 const ROOT: &str = "/lokasi-perangkat";
 
 type Location = (i64, String, String, String);
+type DeviceRow = (
+    i64,
+    String,
+    String,
+    Option<String>,
+    String,
+    String,
+    String,
+    Option<String>,
+);
 
 async fn locations(pool: &PgPool) -> Result<Vec<Location>, sqlx::Error> {
     sqlx::query_as("SELECT id,kode,nama,tipe FROM lokasi WHERE aktif ORDER BY nama,kode")
@@ -83,19 +93,18 @@ async fn inventory(
             }
         },
     };
-    let devices =
-        sqlx::query_as::<_, (i64, String, String, Option<String>, String, String, String)>(
-            "SELECT d.id,d.kode,d.nama,d.jenis,d.status,l.kode,l.nama
+    let devices = sqlx::query_as::<_, DeviceRow>(
+        "SELECT d.id,d.kode,d.nama,d.jenis,d.status,l.kode,l.nama,d.catatan_kondisi
          FROM perangkat d JOIN lokasi l ON l.id=d.lokasi_id
          WHERE strpos(upper(d.kode),upper($1)) > 0 AND ($2::bigint IS NULL OR l.id=$2)
          ORDER BY d.kode",
-        )
-        .bind(code)
-        .bind(room)
-        .fetch_all(&pool)
-        .await?;
+    )
+    .bind(code)
+    .bind(room)
+    .fetch_all(&pool)
+    .await?;
     let count = devices.len();
-    let items = devices.into_iter().map(|(id,code,name,kind,status,room_code,room_name)| {
+    let items = devices.into_iter().map(|(id,code,name,kind,status,room_code,room_name,condition_note)| {
         let active = status == "aktif";
         let path = format!("{ROOT}/perangkat/{id}");
         let edit_label = format!("Ubah perangkat {code}");
@@ -104,7 +113,10 @@ async fn inventory(
         view! {
             <li>
                 <div class="device"><span class="chip-icon">{icon("monitor")}</span>
-                    <div><strong>{code}</strong><p>{name}{kind.map(|s| format!(" · {s}"))}</p></div>
+                    <div>
+                        <strong>{code}</strong><p>{name}{kind.map(|s| format!(" · {s}"))}</p>
+                        {condition_note.map(|note| view! { <p class="device-condition">{note}</p> })}
+                    </div>
                 </div>
                 <p class="room">{icon("map-pin")}<span>{room_code}" · "{room_name}</span></p>
                 <span class="inv-state" class:inv-archived=!active>{if active {"Aktif"} else {"Arsip"}}</span>
@@ -531,10 +543,14 @@ async fn history(
     if let Err(err) = user.require(Access::ManageDevices) {
         return Ok(page_error(err));
     }
-    let row=sqlx::query_as::<_,(String,String,String,String)>(
-        "SELECT d.kode,d.nama,d.status,l.nama FROM perangkat d JOIN lokasi l ON l.id=d.lokasi_id WHERE d.id=$1"
-    ).bind(id).fetch_optional(&pool).await?;
-    let Some((code, name, status, room)) = row else {
+    let row = sqlx::query_as::<_, (String, String, String, String, Option<String>)>(
+        "SELECT d.kode,d.nama,d.status,l.nama,d.catatan_kondisi
+         FROM perangkat d JOIN lokasi l ON l.id=d.lokasi_id WHERE d.id=$1",
+    )
+    .bind(id)
+    .fetch_optional(&pool)
+    .await?;
+    let Some((code, name, status, room, condition_note)) = row else {
         return Ok(message(StatusCode::NOT_FOUND, "Perangkat tidak ditemukan."));
     };
     let assessments = sqlx::query_as::<_, (i64, String, String, String, i32)>(
@@ -565,6 +581,7 @@ async fn history(
             <p class="access-nav"><a href=ROOT>{icon("arrow-left")}"Kembali ke inventaris"</a></p>
             <h1>"Riwayat perangkat"</h1>
             <p class="inv-description"><strong>{code}</strong>{format!(" · {name} · {room} · {status}")}</p>
+            {condition_note.map(|note| view! { <p class="device-condition">{note}</p> })}
             {empty.then(|| view! { <p role="status">"Belum ada penilaian yang dapat Anda lihat untuk perangkat ini."</p> })}
             <ul class="access-list">{rows}</ul>
         },

@@ -1,0 +1,11 @@
+.git
+.agents
+.env*
+target/
+tmp/
+output/
+UAS/
+tandatangan.pdf
+experiments/target/
+experiments/data/
+experiments/artifacts/
