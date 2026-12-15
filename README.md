@@ -2,6 +2,8 @@
 
 Proyek UAS Sistem Informasi Kelompok 7 untuk membantu teknisi dan pengelola menentukan prioritas perbaikan perangkat laboratorium dan ruang kelas. [PRD](docs/PRD_UAS_Kelompok_7_SPK_Perbaikan_Lab_Rust.md) memuat kebutuhan, aturan Weighted Product, dan rancangan evaluasi model.
 
+[Bahan UAS dan formulir](UAS/README.md) · [Checklist pengumpulan](docs/PERSIAPAN_LANJUTAN.md) · [Pembagian tugas](docs/TASKS.md) · [Simulasi 81 perangkat](docs/VERIFIKASI_F06_F10.md#simulasi-81-perangkat)
+
 ## Menjalankan di Windows
 
 Gunakan Git, Rustup, Visual Studio Build Tools dengan komponen C++ dan Windows SDK, serta Docker Desktop dengan Docker Compose. `rust-toolchain.toml` memasang versi Rust, target WebAssembly, Rustfmt, dan Clippy ketika Cargo pertama kali dijalankan di proyek ini.
@@ -29,6 +31,14 @@ Buka `http://127.0.0.1:3000`. Rute `/healthz` mengembalikan HTTP 204 jika SQLx d
 
 Ikuti [panduan akun dan akses](docs/AKUN_DAN_AKSES.md) untuk membuat akun demo Admin, Penilai, dan Pimpinan serta menjalankan UAT F-01.
 
+## Dari laporan WP ke prediksi
+
+Jalankan `cargo sqlx migrate run` pada database tujuan sebelum memakai versi ini. Dua migrasi F-07–F-10 menambahkan aturan, dataset, eksperimen, model, dan keputusan pembanding. Migrasi tidak memasukkan ambang kategori maupun model siap pakai.
+
+Admin membuka **Hasil WP → rincian proses → Label dan dataset**. Setelah sumber dan aturan dikonfirmasi, terbitkan dataset privat dan ikuti [panduan pelatihan lokal](experiments/README.md). Bandingkan keempat hasil di **Evaluasi model**, lalu catat alasan untuk mengaktifkan satu model yang cocok. Admin, Penilai, dan Pimpinan dapat membuka **Prediksi prioritas** setelah masuk.
+
+[Verifikasi F-06–F-10](docs/VERIFIKASI_F06_F10.md) membedakan hasil uji teknis dari pekerjaan yang masih memerlukan data lapangan.
+
 ## Struktur proyek
 
 | Lokasi | Tanggung jawab |
@@ -37,9 +47,13 @@ Ikuti [panduan akun dan akses](docs/AKUN_DAN_AKSES.md) untuk membuat akun demo A
 | `src/app.rs`, `src/lib.rs`, `style/` | Rute, render halaman, hidrasi browser, dan CSS. |
 | `src/server/` | Integrasi SQLx dan kode yang hanya dibangun untuk server. |
 | `migrations/` | Migrasi PostgreSQL, dimulai dengan data referensi tiga peran. |
+| `scripts/` | Skrip uji akun, inventaris, penilaian, WP, model dan antarmuka. |
 | `experiments/` | Ruang kerja terpisah untuk pelatihan SmartCore dan Burn. |
 | `docs/` | PRD, [acuan UI/UX](docs/DESIGN.md), [arsitektur](docs/ARCHITECTURE.md), dan [daftar pekerjaan](docs/TASKS.md). |
+| [`UAS/`](UAS/README.md) | Soal, jurnal, formulir, bukti lapangan dan laporan. Git hanya menyertakan indeks folder ini. |
 | `AGENTS.md` | Alur kerja untuk anggota tim dan coding agent. |
+
+Simpan bukti asli di `UAS/`, hasil olahan di `experiments/data/outputs/` dan model lokal di `experiments/artifacts/`. Ketiga lokasi ini terpisah dari `target/` yang dipakai Cargo untuk hasil build dan cache.
 
 ## Verifikasi dan build rilis
 
@@ -71,4 +85,4 @@ python $installer --repo DietrichGebert/ponytail --ref v5.3.3 --path $ponytail -
 
 Buka sesi Codex baru di proyek ini sesudah instalasi. Gunakan `$brainstorming` saat merancang alur, `$ui-ux-pro-max` untuk pekerjaan UI/UX, dan `$ponytail-review` untuk meninjau perubahan.
 
-Halaman awal, koneksi database, serta alur masuk, keluar, dan pengelolaan akun tersedia. Entri penilaian, Weighted Product, dan pelatihan model mengikuti tahap pengerjaan di PRD.
+Login tiga peran, inventaris, perubahan kriteria, finalisasi penilaian, perhitungan Weighted Product dan ekspor laporan sudah diuji secara lokal. Untuk demo, gunakan [dua penilaian sintetis](docs/SERAH_TERIMA_ALDA_F05_F06.md#demo-lokal) atau buat penilaian baru. [Verifikasi F-04](docs/VERIFIKASI_F01_F06.md#uji-ulang-f-04) mencatat hasil dari formulir sampai skor WP. Periksa kembali penilaian yang difinalkan sebelum perbaikan F-04 terhadap catatan sumber.

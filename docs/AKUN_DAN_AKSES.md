@@ -16,6 +16,8 @@ cargo run --locked --features ssr --bin spk-lab-tik-server -- buat-akun-demo
 
 Perintah ini membuat pengguna `demo-admin`, `demo-penilai`, dan `demo-pimpinan` jika belum ada. Untuk mengganti kata sandi akun yang sudah ada, gunakan menu **Kelola akun** sebagai Admin. Bagikan kredensial demo melalui jalur pengumpulan yang diizinkan.
 
+Pada database demo kosong setelah migrasi, perintah ini juga menyiapkan versi sintetis `9001`, perangkat dan dua penilaian final. Jika sudah ada versi aktif atau nomor `9001` sudah terpakai, perintah melewati pengisian data contoh. Menjalankannya lagi setelah aktivasi F-03 tetap mempertahankan versi pilihan Admin.
+
 URL lokal bawaan adalah `http://127.0.0.1:3000`. Untuk deployment, isi `APP_ORIGIN` dengan origin HTTPS yang dibuka pengguna, seperti `https://spk.example.edu`. Server memeriksa nilai header `Origin` itu pada permintaan yang mengubah data. Cookie sesi kedaluwarsa setelah delapan jam. Logout, perubahan kata sandi, perubahan peran, dan penonaktifan akun mencabut sesi terkait.
 
 ## Integrasi modul perangkat, WP, dan prediksi

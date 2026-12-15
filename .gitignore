@@ -5,4 +5,9 @@
 !.env.example
 /experiments/data/
 /experiments/artifacts/
-/__pycache__/
+__pycache__/
+
+# Bahan UAS lokal, termasuk data pribadi dan bukti wawancara.
+/UAS/*
+!/UAS/README.md
+~$*.xlsx

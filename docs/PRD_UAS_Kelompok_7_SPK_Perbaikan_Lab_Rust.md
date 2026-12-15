@@ -4,7 +4,7 @@
 
 Sistem Pendukung Keputusan dan Prediksi Prioritas Perbaikan Perangkat TIK di Laboratorium dan Ruang Kelas Berbasis Web Menggunakan Weighted Product dan Model Klasifikasi
 
-- **Status dokumen** — Rancangan pengembangan. Rincian penilaian dan cakupan data menunggu wawancara.
+- **Status dokumen** — Persetujuan atas [lima kriteria dan bobot kelompok](#71-penetapan-kriteria) dilaporkan pada 15 Desember 2026. [Batas prioritas](#73-aturan-label) sudah diuji pada simulasi. Alasan pembobotan, cakupan data dan validasi lapangan masih perlu dilengkapi.
 - **Tanggal** — 5 Desember 2026
 - **Bahasa dan framework utama** — Rust dengan Leptos
 
@@ -22,7 +22,7 @@ Sistem juga menyediakan mode prediksi untuk satu perangkat. Setelah login, pengg
 | Implementasi | Leptos untuk web full-stack Rust, dengan Axum di sisi server. Perhitungan WP, pelatihan dua model, dan prediksi menggunakan Rust. |
 | Pengisian | Mekanisme entri mengikuti format yang tersedia dari teknisi. Sistem memiliki formulir penilaian, dengan opsi impor jika sumber datanya terstruktur dan membutuhkannya. |
 | Akses | Alamat web publik. Halaman dan fungsi operasional, termasuk mode prediksi, mensyaratkan login. |
-| Keputusan dari narasumber | Kriteria, skala, jenis, bobot, dan kategori prioritas masih terbuka dan ditetapkan lewat wawancara. |
+| Keputusan dari narasumber | Alur pemeriksaan dan pengajuan sudah tercatat. Lengkapi catatan narasumber tentang alasan pembobotan, skala, jenis benefit/cost dan batas kategori prioritas. |
 
 ## 2. Tujuan dan ruang lingkup
 
@@ -105,17 +105,23 @@ flowchart TD
 
 ### 7.1 Penetapan kriteria
 
-Soal meminta **5–6 kriteria**. Lima kriteria merupakan titik awal paling sederhana karena aturan bobot individual dari NIM memberikan lima bobot. Jika tim memilih enam, konfirmasi cara memakai bobot individual untuk kriteria keenam kepada dosen.
+**Hasil wawancara.** Menurut [catatan wawancara, halaman 1–2](<../UAS/wawancara/Data Hasil Wawancara & Rancangan Web Sistem Informasi Lab.pdf>), teknisi memeriksa perangkat satu per satu. Perbaikan ringan dapat langsung dilakukan bila komponen tersedia. Kemudahan servis berbeda menurut tipe perangkat. Perbaikan berat atau kebutuhan pengadaan diajukan melalui Kepala Lab. Perbaikan ringan tidak selalu tercatat, sehingga riwayat yang kosong belum membuktikan bahwa perangkat jarang bermasalah.
 
-| Kandidat kriteria untuk wawancara | Arah yang diusulkan | Hal yang perlu disepakati |
-| --- | --- | --- |
-| Tingkat gangguan fungsi | Benefit | Kondisi yang membedakan gangguan ringan, fungsi terbatas, dan fungsi utama gagal |
-| Frekuensi gangguan | Benefit | Rentang waktu seragam dan cara merujuk catatan gangguan |
-| Dampak terhadap kegiatan praktikum | Benefit | Cara mengukur besarnya gangguan pada sesi praktikum |
-| Ketersediaan perangkat cadangan | Cost | Cara memberi skor pada jumlah cadangan yang dapat dipakai. Cadangan lebih sedikit meningkatkan urgensi. |
-| Perkiraan biaya perbaikan | Cost | Rentang biaya dan persetujuan bahwa biaya rendah meningkatkan prioritas pada kebijakan lab yang dipakai |
+**Keputusan F-03–F-05.** Pada 15 Desember 2026, anggota kelompok menyampaikan dalam percakapan proyek bahwa lima kriteria dan bobot di bawah telah disetujui. C1, C4 dan C5 berasal dari pembahasan wawancara. C2 dan C3 mempertimbangkan kebutuhan praktikum. Usulan awal pembagian bobot dibuat dengan bantuan AI. Total bobot kelompok adalah **100%**.
 
-Daftar ini adalah bahan wawancara. Definisi operasional, pilihan skala, bobot, dan alasan pada laporan berasal dari hasil kerja tim dengan narasumber. Pilih kriteria yang dapat dinilai secara konsisten untuk jenis perangkat dari lab dan ruang kelas. Jika riwayat gangguan tidak tersedia, bahas apakah frekuensi gangguan perlu diganti dengan kriteria yang dapat dinilai lewat pemeriksaan.
+| Kode dan kriteria | Bobot | Jenis | 1 | 2 | 3 |
+| --- | ---: | --- | --- | --- | --- |
+| C1 · Tingkat kerusakan | 30% | Benefit | Gangguan ringan, fungsi utama tetap berjalan | Fungsi utama hanya berjalan sebagian atau tidak stabil | Fungsi utama tidak dapat digunakan |
+| C2 · Dampak pada praktikum | 25% | Benefit | Tugas tetap berjalan tanpa penyesuaian | Tugas dapat selesai dengan pindah unit atau berbagi perangkat | Ada tugas yang tidak dapat diselesaikan karena gangguan ini |
+| C3 · Frekuensi penggunaan terjadwal | 20% | Benefit | 0–1 hari per minggu | 2–3 hari per minggu | 4–7 hari per minggu |
+| C4 · Ketersediaan komponen cadangan | 15% | Benefit | Semua komponen yang diperlukan belum tersedia | Sebagian komponen tersedia | Semua tersedia atau perbaikan tidak memerlukan komponen baru |
+| C5 · Kesulitan teknis perbaikan | 10% | Cost | Dapat ditangani dengan prosedur rutin | Perlu pembongkaran atau pengujian khusus yang bisa dilakukan di lab | Memerlukan alat atau keahlian dari luar lab |
+
+**Cara menilai.** C1 mengukur fungsi unit. C2 mengukur akibatnya bagi kegiatan belajar setelah memperhitungkan pengganti. Untuk C3, pakai minggu kuliah normal yang sama dan jadwal kebutuhan unit sebelum gangguan. Jangan menganggap perangkat yang sedang rusak jarang dibutuhkan. C5 hanya menilai pekerjaan teknis agar waktu menunggu stok tidak dihitung dua kali.
+
+**Arah prioritas.** Nilai lebih besar pada C1–C4 menaikkan prioritas, sedangkan nilai lebih besar pada C5 menurunkannya. C4 dan C5 mengutamakan pekerjaan yang siap dilaksanakan. Minta Pak Kosim memastikan pengaruh keduanya tidak mengalahkan kerusakan yang menghentikan praktikum. Tetap catat kebutuhan pengadaan untuk perangkat yang menunggu komponen. Anggaran dicatat dalam proses pengajuan karena wawancara belum memastikan adanya alokasi per unit.
+
+**Dokumentasi UAS.** Sesuai [soal UAS](<../UAS/soal/gambar 2.png>), catat sumber dan tanggal keputusan narasumber, alasan tiap bobot serta ketentuan skala dan jenis kriteria. Bobot berdasarkan NIM hanya berlaku untuk tugas individu. Gunakan [daftar data lapangan](PERSIAPAN_LANJUTAN.md#1-minta-konfirmasi-pak-kosim) dan biarkan nilai yang belum diketahui tetap kosong dalam draf.
 
 ### 7.2 Pemrosesan
 
@@ -128,7 +134,27 @@ Daftar ini adalah bahan wawancara. Definisi operasional, pilihan skala, bobot, d
 
 ### 7.3 Aturan label
 
-Usulan kategori adalah **tinggi, sedang, dan rendah**. Kelompok dan narasumber menyepakati arti setiap kategori serta aturan yang mengubah hasil WP menjadi label. Salah satu opsi adalah menentukan ambang pada S untuk satu versi kriteria dan skala yang konsisten. Nilai V tetap ditampilkan untuk pemeringkatan karena penyebutnya bergantung pada kumpulan alternatif yang dihitung. Dokumentasikan dasar pemilihan ambang dan penanganan nilai tepat di batas. Tetapkan aturan label sebelum membandingkan hasil uji model.
+**Aturan uji F-07, 15 Desember 2026.** Gunakan skor S untuk label dan V untuk peringkat. Skor S satu perangkat tetap sama saat perangkat lain ditambahkan selama input dan konfigurasi tetap. Batas ini ditetapkan untuk simulasi dengan bantuan AI atas permintaan kelompok. Validasi lapangan dengan narasumber masih terbuka.
+
+| Prioritas | Skor S | Tindakan yang disarankan |
+| --- | --- | --- |
+| Rendah | 0 < S < 1,2922 | Masukkan ke jadwal pemeliharaan rutin. |
+| Sedang | 1,2922 ≤ S < 1,8637 | Jadwalkan perbaikan dalam waktu dekat dan siapkan pengganti bila perlu. |
+| Tinggi | S ≥ 1,8637 | Segera koordinasikan perbaikan, pengadaan atau perangkat pengganti. |
+
+**Dasar batas.** Untuk [konfigurasi kelompok](#71-penetapan-kriteria), rumusnya `S = C1^0,30 × C2^0,25 × C3^0,20 × C4^0,15 × C5^(-0,10)`. Skala 1–3 memberi minimum `3^(-0,10) ≈ 0,895958` dan maksimum `3^0,90 ≈ 2,687875`. Karena WP mengalikan faktor, bagi rentang logaritma S menjadi tiga bagian sama lebar. Tiap bagian memiliki rasio batas atas terhadap batas bawah yang sama sebelum pembulatan. Dua batas internal adalah `Smin × (Smax/Smin)^(k/3)` untuk k = 1 dan 2. Bulatkan **batas** ke empat desimal dan bandingkan dengan **S tanpa pembulatan**. Nilai tepat di batas masuk kategori yang lebih tinggi.
+
+**Acuan dan adaptasi.** Bachriwindi dkk. (2019, A1, §3.2) menjadi acuan WP. Almais dkk. (2023, IEEE Access, Tabel 6) memberi contoh pembagian tiga kelas dan perbandingan dengan penilaian ahli. Batas 0 dan 2 pada artikel itu berlaku untuk PC1. Pembagian rentang logaritma S adalah pilihan proyek. Tinjau ulang aturan saat versi bobot, arah atau skala berubah.
+
+**Isian Admin untuk simulasi.** Di *Hasil WP → Label dan dataset*, nilai 0 adalah batas awal yang disyaratkan formulir. Skor S yang sah selalu positif.
+
+```text
+0 = Rendah
+1.2922 = Sedang
+1.8637 = Tinggi
+```
+
+**Uji teknis.** Seluruh 243 kombinasi skala mempertahankan label yang sama setelah batas dibulatkan ke empat desimal. Pada 81 skenario simulasi, Excel dan Rust menghasilkan 16 rendah, 38 sedang dan 27 tinggi. Tiga kasus dengan C2 = 3 masuk kategori sedang karena frekuensi pemakaian rendah dan komponen terbatas. Untuk kasus seperti ini, tinjau kebutuhan perangkat pengganti segera tanpa mengubah label WP. Bandingkan aturan dengan minimal 10 keputusan manual independen pada perangkat nyata sebelum menyimpulkan kesesuaiannya.
 
 ## 8. Dataset, pelatihan, dan evaluasi
 

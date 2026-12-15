@@ -1,6 +1,6 @@
 # Serah terima Alda · F-05 dan F-06
 
-Branch review `feat/alda-wp-dan-laporan` memakai basis `main` `1d88476`. Penilaian final berasal dari F-02–F-04 Najwa yang sudah digabung ke `main`. [Branch GitHub](https://github.com/rahmatrafii/spk-prioritas-perbaikan-tik/tree/feat/alda-wp-dan-laporan)
+F-05 dan F-06 sudah masuk ke `main` melalui [commit `2c26526`](https://github.com/rahmatrafii/spk-prioritas-perbaikan-tik/commit/2c26526d37a06fd3e340801a0852d6b88f4fd3be). [Verifikasi integrasi](VERIFIKASI_F01_F06.md) mencatat hasil hitung, pengujian transaksi, dan pemeriksaan CSV serta cetak. Dua penilaian contoh di bawah tetap dapat digunakan untuk demo. [Uji ulang F-04](VERIFIKASI_F01_F06.md#uji-ulang-f-04) juga memeriksa hasil WP dari penilaian yang baru difinalkan setelah perbaikan lokal.
 
 ## Demo lokal
 
@@ -9,7 +9,7 @@ Branch review `feat/alda-wp-dan-laporan` memakai basis `main` `1d88476`. Penilai
 3. Buka **Dasbor → Hasil WP → Hitung Weighted Product**. Pilih versi `9001` dan tampilkan penilaian. Centang `PC-UJI-001` dan `PC-UJI-002`, lalu pilih **Jalankan perhitungan**. Catat ID dari halaman `/hasil-wp/{id}` yang dibuka setelah proses tersimpan.
 4. Dari rincian itu, pilih **Unduh CSV** atau **Cetak laporan**. Di tampilan cetak, gunakan dialog cetak browser. Masuk sebagai Pimpinan untuk membuka lagi ID yang sama melalui riwayat.
 
-Data sintetis di langkah ini hanya dipakai untuk demo dan verifikasi. ID database ditetapkan saat transaksi berhasil. Sampel proses tersimpan masih perlu dibuat pada database uji yang menjalankan aplikasi.
+Data sintetis ini hanya untuk demo dan verifikasi. Proses `#3` pada uji integrasi tersimpan di database sementara. Gunakan ID yang muncul pada langkah 3 di database demo masing-masing.
 
 ## Hitungan manual dan pembanding CSV
 
@@ -57,9 +57,9 @@ node scripts/uat-wp.mjs
 
 Skrip WP memakai versi dan perangkat sintetis, membuat data uji sementara, mensimulasikan kegagalan pada penyimpanan nilai, dan meninggalkan satu proses contoh jika jalur berhasil. Setelah tes HTTP, cek dengan Tab dan Spasi di halaman pilih perangkat. Buka rincian pada 375 px dan desktop, gulir kedua tabel dengan keyboard, lalu buka pratinjau cetak. Pastikan judul, versi, peringkat, bobot, dan nilai terbaca serta navigasi dan ekspor tidak muncul di isi cetak.
 
-## Verifikasi dan penggunaan AI
+## Verifikasi awal dan penggunaan AI
 
 - Hitungan independen dengan Node.js menghasilkan V `2/3` dan `1/3` pada contoh dua kriteria, serta skor versi `9001` sesuai tabel. Pemeriksaan sintaks kedua skrip Node.js dan `git diff --check` lulus.
-- Perintah `cargo fmt`, `cargo test`, kedua target `cargo clippy`, dan `cargo leptos build` telah dicoba. Cargo tidak tersedia di sesi pengerjaan. PostgreSQL dan `psql` juga belum tersedia. UAT F-01 gagal terhubung ke server lokal, sedangkan skrip WP berhenti pada pemeriksaan `WP_TEST_DATABASE_URL`. Migrasi, unit test Rust, rollback aktual, bukti ekspor dari server, dan pemeriksaan browser masih perlu dijalankan.
+- Pada sesi awal, Cargo, PostgreSQL, dan `psql` belum tersedia. Pemeriksaan lanjutan pada `main` mencakup migrasi, unit test, Clippy, build pengembangan, uji HTTP, rollback, dan Chrome. Semuanya lulus untuk fungsi WP dan ekspor. Pemeriksaan format Rust masih gagal di tiga berkas WP.
 - Codex membantu membaca PRD dan serah terima, mengimplementasikan WP serta laporan, menyusun pengujian, dan meninjau pola akses, integritas transaksi, dan hitungan. Contoh prompt ada di [PROMPT_ALDA_F05_F06.md](PROMPT_ALDA_F05_F06.md). Pemeriksaan manusia pada sesi ini belum tercatat. Alda menjalankan dua UAT di atas dan mengisi hasil aktualnya.
 - Panduan yang diterapkan meliputi brainstorming untuk rancangan alur, Ponytail untuk memakai kembali pola SSR dan izin yang ada, UI UX Pro Max untuk label serta fokus, dan Modern Web Guidance untuk formulir dan tabel yang bisa digulir dengan keyboard. Panduan dibaca dari sumber publik karena salinan lokal tidak tersedia. [Brainstorming](https://github.com/obra/superpowers/tree/v7.0.2/skills/brainstorming) · [Ponytail](https://github.com/DietrichGebert/ponytail/tree/v5.3.3/skills/ponytail) · [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) · [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance/blob/main/skills/modern-web-guidance/guides/ui-atoms/responsive-table.md)
