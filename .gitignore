@@ -1,4 +1,6 @@
 /target/
+/tmp/
+/output/
 /.agents/skills/
 .env
 .env.*
@@ -10,4 +12,7 @@ __pycache__/
 # Bahan UAS lokal, termasuk data pribadi dan bukti wawancara.
 /UAS/*
 !/UAS/README.md
+/LabTrack-Inventaris-60-PC-Lengkap.xlsx
+/refrensi laporan teman.pdf
+/tandatangan.pdf
 ~$*.xlsx

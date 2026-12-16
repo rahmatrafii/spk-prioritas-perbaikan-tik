@@ -2,9 +2,9 @@
 
 **15 Desember 2026 · 26 tampilan diuji secara lokal di Chrome**
 
-[Acuan desain](DESIGN.md) · [Referensi visual](aset/referensi-desain.jpg) · [PRD](PRD_UAS_Kelompok_7_SPK_Perbaikan_Lab_Rust.md) · [Tahapan](TASKS.md#redesign-antarmuka)
+[Acuan desain](../DESIGN.md) · [Referensi visual](../aset/referensi-desain.jpg) · [PRD](../PRD_UAS_Kelompok_7_SPK_Perbaikan_Lab_Rust.md) · [Tahapan](../TASKS.md#redesign-antarmuka)
 
-Dasbor mengikuti tata letak referensi. Menu aktif dan kartu pertama berwarna hitam. Grafik, prioritas perangkat dan riwayat WP menggantikan informasi toko. Tombol dan menu memakai [ikon SVG lokal](../src/icons.rs). Hak akses tetap diperiksa di server.
+Dasbor mengikuti tata letak referensi. Menu aktif dan kartu pertama berwarna hitam. Grafik, prioritas perangkat dan riwayat WP menggantikan informasi toko. Tombol dan menu memakai [ikon SVG lokal](../../src/icons.rs). Hak akses tetap diperiksa di server.
 
 ## Cakupan
 
@@ -35,7 +35,7 @@ Variasi peran, keadaan kosong dan hasil validasi dihitung sebagai bagian dari ha
 
 ## Cara mengulang
 
-1. Gunakan PostgreSQL sementara, migrasi lengkap, akun demo dan server lokal sesuai [petunjuk proyek](../README.md). Panduan uji integrasi ada di [F-01–F-06](VERIFIKASI_F01_F06.md) dan [F-06–F-10](VERIFIKASI_F06_F10.md).
+1. Gunakan PostgreSQL sementara, migrasi lengkap, akun demo dan server lokal sesuai [petunjuk proyek](../../README.md). Panduan uji integrasi ada di [F-01–F-06](VERIFIKASI_F01_F06.md) dan [F-06–F-10](VERIFIKASI_F06_F10.md).
 2. Jalankan `node scripts/uat-ui.mjs http://127.0.0.1:3000` dengan alamat server lokal yang dipakai dan variabel kata sandi demo. Skrip ini memeriksa menu, tautan aktif, ikon dan ringkasan per peran.
 3. Jalankan kembali skrip `uat-akun`, `uat-inventaris`, `uat-kriteria`, `uat-penilaian`, `uat-wp`, `uat-ml` dan `uat-model` sesuai petunjuk masing-masing. Untuk uji perubahan versi, gunakan dataset uji baru dengan opsi `--ganti-versi`.
 4. Periksa tampilan di browser pada ukuran di atas. Gunakan Tab, Enter, Escape dan tombol panah, lalu periksa laporan dengan Ctrl+P. Berkas pratinjau lokal ada di `target/ui-qa/pratinjau/` dan tidak ikut Git.

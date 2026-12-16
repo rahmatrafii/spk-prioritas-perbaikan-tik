@@ -1,6 +1,6 @@
 # Verifikasi integrasi F-01–F-06
 
-**14 Desember 2026 · [main `2c26526`](https://github.com/rahmatrafii/spk-prioritas-perbaikan-tik/commit/2c26526d37a06fd3e340801a0852d6b88f4fd3be) · [Kriteria penerimaan](PRD_UAS_Kelompok_7_SPK_Perbaikan_Lab_Rust.md#5-kebutuhan-fungsional-dan-kriteria-penerimaan)**
+**14 Desember 2026 · [main `2c26526`](https://github.com/rahmatrafii/spk-prioritas-perbaikan-tik/commit/2c26526d37a06fd3e340801a0852d6b88f4fd3be) · [Kriteria penerimaan](../PRD_UAS_Kelompok_7_SPK_Perbaikan_Lab_Rust.md#5-kebutuhan-fungsional-dan-kriteria-penerimaan)**
 
 **Pembaruan lokal 15 Desember 2026.** [Uji ulang F-04](#uji-ulang-f-04) membuktikan bahwa WP menerima pilihan terbaru saat finalisasi. Cocokkan penilaian yang difinalkan dengan kode lama terhadap catatan sumber sebelum dipakai. Perbaikan ini tidak mengubah riwayat lama.
 
@@ -44,7 +44,7 @@
 - Filter lab menghasilkan baris yang benar, tetapi pilihan kembali menampilkan **Semua lokasi**. Pertahankan lokasi terpilih. Nama perangkat yang hanya berisi spasi menghasilkan 500. Validasi setelah membuang spasi, lalu tampilkan pesan yang bisa ditindaklanjuti.
 - Setelah perangkat diarsipkan, pengiriman form lama masih membuat draf baru. [Pembuatan draf](https://github.com/rahmatrafii/spk-prioritas-perbaikan-tik/blob/2c26526d37a06fd3e340801a0852d6b88f4fd3be/src/server/operations.rs#L739-L771) perlu memeriksa status perangkat seperti daftar di layar. Pertahankan akses ke riwayat lama.
 
-Ketiga temuan inventaris di atas sudah diperbaiki secara lokal. Di luar F-02, [dasbor](../src/server/auth/web.rs#L149-L174) menampilkan tautan sesuai peran. Ringkasan perangkat, penilaian, dan proses WP terbaru yang diminta [PRD bagian 6](PRD_UAS_Kelompok_7_SPK_Perbaikan_Lab_Rust.md#6-halaman-aplikasi) belum tampil.
+Ketiga temuan inventaris di atas sudah diperbaiki secara lokal. Di luar F-02, [dasbor](../../src/server/auth/web.rs#L149-L174) menampilkan tautan sesuai peran. Ringkasan perangkat, penilaian, dan proses WP terbaru yang diminta [PRD bagian 6](../PRD_UAS_Kelompok_7_SPK_Perbaikan_Lab_Rust.md#6-halaman-aplikasi) belum tampil.
 
 ### 4. F-06 · Angka skor terpotong antarbaris di layar kecil
 
@@ -61,7 +61,7 @@ Proses **#3** dijalankan oleh Demo Penilai pada 14 Desember 2026 pukul 21.42.56 
 | 1 | PC-UJI-001 | 1 / 1 / 5 | 1, 2, 4 | 1.414214 | 0.581346 |
 | 2 | PC-UJI-002 | 2 / 2 / 6 | 3, 2, 5 | 1.018441 | 0.418654 |
 
-- Angka pada rincian dan dua baris `hasil-wp-3.csv` cocok dengan [hitungan pembanding](SERAH_TERIMA_ALDA_F05_F06.md#hitungan-manual-dan-pembanding-csv). Pada simulasi media cetak Chrome, judul, versi, peringkat, bobot dan nilai terlihat. Navigasi serta ekspor tersembunyi.
+- Angka pada rincian dan dua baris `hasil-wp-3.csv` cocok dengan [hitungan pembanding](../kontribusi/SERAH_TERIMA_ALDA_F05_F06.md#hitungan-manual-dan-pembanding-csv). Pada simulasi media cetak Chrome, judul, versi, peringkat, bobot dan nilai terlihat. Navigasi serta ekspor tersembunyi.
 - Skrip WP memeriksa riwayat, nama beraksen dengan koma dan kutip, serta kategori kosong dan terisi. Pimpinan mendapat 403 saat mencoba menghitung. Simulasi kegagalan tulis menghasilkan 500 sesuai harapan tanpa menyisakan data parsial (NF-05).
 - **NF-02 untuk WP.** Satu pemanasan diikuti sepuluh percobaan Admin dengan 60 perangkat sintetis dan tiga kriteria pada Intel Core 5 210H, Windows, PostgreSQL lokal di Docker. Waktu HTTP dari pengiriman sampai isi laporan diterima berkisar 91–187 ms. Seluruh percobaan di bawah dua detik. Proses #14 berisi 60 hasil, 180 rujukan nilai yang cocok dengan sumber dan 60 baris data CSV. Pengukuran tidak mencakup rendering browser, prediksi, atau deployment.
 
@@ -72,7 +72,7 @@ Rust 1.99.0, PostgreSQL 17.12 sementara, Node.js 24.21.0 dan Chrome 158. Empat m
 | Pemeriksaan | Hasil |
 | --- | --- |
 | `cargo test --locked --features ssr` | 7 lulus, 0 gagal |
-| [Clippy SSR dan WebAssembly](../README.md#verifikasi-dan-build-rilis) dengan `-D warnings` | Keduanya lulus |
+| [Clippy SSR dan WebAssembly](../../README.md#verifikasi-dan-build-rilis) dengan `-D warnings` | Keduanya lulus |
 | `cargo leptos build --cargo-locked` | Build pengembangan lulus |
 | `node scripts/uat-akun.mjs` dan `node scripts/uat-wp.mjs` | Keduanya lulus dengan server dan database uji yang sama |
 | `cargo fmt --all -- --check` | Gagal pada `src/server/wp/data.rs`, `src/server/wp/mod.rs` dan `src/weighted_product.rs` |
@@ -81,7 +81,7 @@ Codex membantu meninjau kode, menjalankan uji HTTP, PostgreSQL dan Chrome, serta
 
 ## Uji ulang F-02
 
-**14 Desember 2026 · Perubahan lokal setelah `2c26526`.** Lima skenario pada [skrip inventaris](../scripts/uat-inventaris.mjs) gagal sebelum perbaikan dan lulus sesudahnya. Pengujian memakai PostgreSQL 17.12 terpisah dengan lima migrasi proyek dan data sintetis. [Migrasi jenis perangkat](../migrations/20261214010000_add_jenis_perangkat.sql) mempertahankan empat perangkat yang sudah ada. Jenis boleh kosong karena data lama belum memuatnya.
+**14 Desember 2026 · Perubahan lokal setelah `2c26526`.** Lima skenario pada [skrip inventaris](../../scripts/uat-inventaris.mjs) gagal sebelum perbaikan dan lulus sesudahnya. Pengujian memakai PostgreSQL 17.12 terpisah dengan lima migrasi proyek dan data sintetis. [Migrasi jenis perangkat](../../migrations/20261214010000_add_jenis_perangkat.sql) mempertahankan empat perangkat yang sudah ada. Jenis boleh kosong karena data lama belum memuatnya.
 
 | Alur | Bukti setelah perbaikan |
 | --- | --- |
@@ -95,7 +95,7 @@ Codex membantu meninjau kode, menjalankan uji HTTP, PostgreSQL dan Chrome, serta
 
 ### Menjalankan kembali uji inventaris
 
-Gunakan database PostgreSQL lokal khusus pengujian dengan skema yang sesuai dengan migrasi repositori. Jalankan migrasi, [buat akun demo](AKUN_DAN_AKSES.md#akun-demo), lalu jalankan server lokal yang memakai database tersebut. Pastikan `psql` tersedia. Di terminal yang berisi `DATABASE_URL` dan tiga kata sandi demo, jalankan perintah berikut. Skrip menambahkan data uji dengan kode unik setiap kali dijalankan.
+Gunakan database PostgreSQL lokal khusus pengujian dengan skema yang sesuai dengan migrasi repositori. Jalankan migrasi, [buat akun demo](../AKUN_DAN_AKSES.md#akun-demo), lalu jalankan server lokal yang memakai database tersebut. Pastikan `psql` tersedia. Di terminal yang berisi `DATABASE_URL` dan tiga kata sandi demo, jalankan perintah berikut. Skrip menambahkan data uji dengan kode unik setiap kali dijalankan.
 
 ```powershell
 $env:F02_TEST_DATABASE_URL = $env:DATABASE_URL
@@ -106,7 +106,7 @@ Codex membantu mengimplementasikan F-02 dan menjalankan pemeriksaan ini atas per
 
 ## Uji ulang F-03
 
-**14 Desember 2026 · Perubahan lokal setelah `2c26526`.** Empat skenario pada [skrip kriteria](../scripts/uat-kriteria.mjs) gagal sebelum perbaikan dan lulus sesudahnya. Uji memakai PostgreSQL 17.12 terpisah, kelima migrasi proyek dan data sintetis. F-03 menggunakan skema yang sudah ada. Bobot dan skala untuk penggunaan nyata masih menunggu hasil wawancara.
+**14 Desember 2026 · Perubahan lokal setelah `2c26526`.** Empat skenario pada [skrip kriteria](../../scripts/uat-kriteria.mjs) gagal sebelum perbaikan dan lulus sesudahnya. Uji memakai PostgreSQL 17.12 terpisah, kelima migrasi proyek dan data sintetis. F-03 menggunakan skema yang sudah ada. Bobot dan skala untuk penggunaan nyata masih menunggu hasil wawancara.
 
 | Alur | Hasil |
 | --- | --- |
@@ -118,11 +118,11 @@ Codex membantu mengimplementasikan F-02 dan menjalankan pemeriksaan ini atas per
 
 **Antarmuka.** Chrome diuji pada lebar 375, 812 dan 1280 px tanpa luapan horizontal. Tab dan Enter dapat digunakan untuk membuat draf. Saat bobot ditolak, pilihan skala tetap terisi dan fokus kembali ke bobot. Menambah pilihan mengarahkan fokus ke kode skala baru.
 
-**Regresi.** Uji akun, lima skenario inventaris, WP dan laporan lulus. [Skrip WP](../scripts/uat-wp.mjs) memeriksa penolakan aktivasi saat draf masih dirujuk oleh penilaian uji versi campuran, lalu menghapus rujukan uji tersebut sebelum aktivasi. Delapan tes Rust, Clippy SSR dan WebAssembly, build pengembangan Leptos dan format modul operasi lulus. Format seluruh proyek masih gagal pada tiga berkas WP yang tercatat di atas.
+**Regresi.** Uji akun, lima skenario inventaris, WP dan laporan lulus. [Skrip WP](../../scripts/uat-wp.mjs) memeriksa penolakan aktivasi saat draf masih dirujuk oleh penilaian uji versi campuran, lalu menghapus rujukan uji tersebut sebelum aktivasi. Delapan tes Rust, Clippy SSR dan WebAssembly, build pengembangan Leptos dan format modul operasi lulus. Format seluruh proyek masih gagal pada tiga berkas WP yang tercatat di atas.
 
 ### Menjalankan kembali uji kriteria
 
-Gunakan database lokal khusus uji dengan [akun demo](AKUN_DAN_AKSES.md#akun-demo) dan versi sintetis 9001 aktif. Pastikan server lokal memakai database yang sama, `psql` tersedia dan tiga kata sandi demo sudah diatur di terminal. Jalankan sebelum mengganti versi aktif secara manual. Skrip mengubah data uji, mengembalikan versi 9001 menjadi aktif dan menyisakan salinan nonaktif.
+Gunakan database lokal khusus uji dengan [akun demo](../AKUN_DAN_AKSES.md#akun-demo) dan versi sintetis 9001 aktif. Pastikan server lokal memakai database yang sama, `psql` tersedia dan tiga kata sandi demo sudah diatur di terminal. Jalankan sebelum mengganti versi aktif secara manual. Skrip mengubah data uji, mengembalikan versi 9001 menjadi aktif dan menyisakan salinan nonaktif.
 
 ```powershell
 $env:F03_TEST_DATABASE_URL = $env:DATABASE_URL
@@ -133,7 +133,7 @@ Codex membantu mengimplementasikan dan menguji F-03 atas permintaan “oke lanju
 
 ## Uji ulang F-04
 
-**15 Desember 2026 · Perubahan lokal setelah `2c26526`.** Lima skenario awal gagal pada kode lama. Setelah perbaikan, kedelapan skenario [uji penilaian](../scripts/uat-penilaian.mjs) lulus pada PostgreSQL 17.12 terpisah dengan lima migrasi proyek dan data sintetis. Tidak ada migrasi baru untuk F-04.
+**15 Desember 2026 · Perubahan lokal setelah `2c26526`.** Lima skenario awal gagal pada kode lama. Setelah perbaikan, kedelapan skenario [uji penilaian](../../scripts/uat-penilaian.mjs) lulus pada PostgreSQL 17.12 terpisah dengan lima migrasi proyek dan data sintetis. Tidak ada migrasi baru untuk F-04.
 
 | Alur | Hasil pengujian |
 | --- | --- |
@@ -155,7 +155,7 @@ Codex membantu mengimplementasikan dan menguji F-03 atas permintaan “oke lanju
 
 ### Menjalankan kembali uji penilaian
 
-Gunakan PostgreSQL lokal khusus pengujian. Jalankan migrasi, buat [akun demo](AKUN_DAN_AKSES.md#akun-demo) dan gunakan versi aktif 9001 dengan perangkat aktif `PC-UJI-002`. Pastikan server dan terminal memakai database yang sama. Siapkan `psql` dan tiga kata sandi demo. Skrip menambahkan draf dan penilaian final sintetis. Uji transaksi membuat fungsi dan trigger sementara pada tabel penilaian, lalu menghapusnya.
+Gunakan PostgreSQL lokal khusus pengujian. Jalankan migrasi, buat [akun demo](../AKUN_DAN_AKSES.md#akun-demo) dan gunakan versi aktif 9001 dengan perangkat aktif `PC-UJI-002`. Pastikan server dan terminal memakai database yang sama. Siapkan `psql` dan tiga kata sandi demo. Skrip menambahkan draf dan penilaian final sintetis. Uji transaksi membuat fungsi dan trigger sementara pada tabel penilaian, lalu menghapusnya.
 
 ```powershell
 $env:F04_TEST_DATABASE_URL = $env:DATABASE_URL

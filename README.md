@@ -2,7 +2,9 @@
 
 Proyek UAS Sistem Informasi Kelompok 7 untuk membantu teknisi dan pengelola menentukan prioritas perbaikan perangkat laboratorium dan ruang kelas. [PRD](docs/PRD_UAS_Kelompok_7_SPK_Perbaikan_Lab_Rust.md) memuat kebutuhan, aturan Weighted Product, dan rancangan evaluasi model.
 
-[Bahan UAS dan formulir](UAS/README.md) · [Checklist pengumpulan](docs/PERSIAPAN_LANJUTAN.md) · [Pembagian tugas](docs/TASKS.md) · [Simulasi 81 perangkat](docs/VERIFIKASI_F06_F10.md#simulasi-81-perangkat)
+[Bahan UAS dan formulir](UAS/README.md) · [Checklist pengumpulan](docs/PERSIAPAN_LANJUTAN.md) · [Pembagian tugas](docs/TASKS.md) · [Simulasi 60 perangkat](docs/verifikasi/VERIFIKASI_F06_F10.md#simulasi-60-perangkat) · [Panduan demo F-11](docs/verifikasi/VERIFIKASI_F11.md#panduan-latihan-10-menit)
+
+**Inventaris LabTrack.** Neon dan PostgreSQL lokal menyimpan 60 PC dengan kode yang sama, masing-masing 20 di Basis Data, Network, dan Programming. Tujuh kejadian Lab Basis Data dikonfirmasi pada 16 Desember 2026. Tiga penilaian final masuk [hasil WP kelompok](https://spk-prioritas-perbaikan-tik.vercel.app/hasil-wp/2). Lihat [inventaris daring](https://spk-prioritas-perbaikan-tik.vercel.app/lokasi-perangkat), [inventaris lokal](http://127.0.0.1:3081/lokasi-perangkat), atau [verifikasi F-02 dan F-04–F-06](docs/verifikasi/VERIFIKASI_F06_F10.md#impor-inventaris-labtrack-f-02).
 
 ## Menjalankan di Windows
 
@@ -37,7 +39,7 @@ Jalankan `cargo sqlx migrate run` pada database tujuan sebelum memakai versi ini
 
 Admin membuka **Hasil WP → rincian proses → Label dan dataset**. Setelah sumber dan aturan dikonfirmasi, terbitkan dataset privat dan ikuti [panduan pelatihan lokal](experiments/README.md). Bandingkan keempat hasil di **Evaluasi model**, lalu catat alasan untuk mengaktifkan satu model yang cocok. Admin, Penilai, dan Pimpinan dapat membuka **Prediksi prioritas** setelah masuk.
 
-[Verifikasi F-06–F-10](docs/VERIFIKASI_F06_F10.md) membedakan hasil uji teknis dari pekerjaan yang masih memerlukan data lapangan.
+[Verifikasi F-06–F-10](docs/verifikasi/VERIFIKASI_F06_F10.md) membedakan hasil uji teknis dari pekerjaan yang masih memerlukan data lapangan.
 
 ## Struktur proyek
 
@@ -50,10 +52,12 @@ Admin membuka **Hasil WP → rincian proses → Label dan dataset**. Setelah sum
 | `scripts/` | Skrip uji akun, inventaris, penilaian, WP, model dan antarmuka. |
 | `experiments/` | Ruang kerja terpisah untuk pelatihan SmartCore dan Burn. |
 | `docs/` | PRD, [acuan UI/UX](docs/DESIGN.md), [arsitektur](docs/ARCHITECTURE.md), dan [daftar pekerjaan](docs/TASKS.md). |
+| `docs/verifikasi/` | Hasil uji integrasi, uji antarmuka, dan panduan demo F-11. |
+| `docs/kontribusi/` | Serah terima fitur, catatan UAT anggota, dan contoh penggunaan AI. |
 | [`UAS/`](UAS/README.md) | Soal, jurnal, formulir, bukti lapangan dan laporan. Git hanya menyertakan indeks folder ini. |
 | `AGENTS.md` | Alur kerja untuk anggota tim dan coding agent. |
 
-Simpan bukti asli di `UAS/`, hasil olahan di `experiments/data/outputs/` dan model lokal di `experiments/artifacts/`. Ketiga lokasi ini terpisah dari `target/` yang dipakai Cargo untuk hasil build dan cache.
+Simpan bukti asli di `UAS/`, hasil olahan di `experiments/data/outputs/` dan model lokal di `experiments/artifacts/`. Gunakan `tmp/` untuk berkas kerja sementara, `output/` untuk ekspor lokal, dan `target/` untuk hasil build dan cache Cargo. Git mengabaikan berkas di ketiga folder tersebut.
 
 ## Verifikasi dan build rilis
 
@@ -85,4 +89,4 @@ python $installer --repo DietrichGebert/ponytail --ref v5.3.3 --path $ponytail -
 
 Buka sesi Codex baru di proyek ini sesudah instalasi. Gunakan `$brainstorming` saat merancang alur, `$ui-ux-pro-max` untuk pekerjaan UI/UX, dan `$ponytail-review` untuk meninjau perubahan.
 
-Login tiga peran, inventaris, perubahan kriteria, finalisasi penilaian, perhitungan Weighted Product dan ekspor laporan sudah diuji secara lokal. Untuk demo, gunakan [dua penilaian sintetis](docs/SERAH_TERIMA_ALDA_F05_F06.md#demo-lokal) atau buat penilaian baru. [Verifikasi F-04](docs/VERIFIKASI_F01_F06.md#uji-ulang-f-04) mencatat hasil dari formulir sampai skor WP. Periksa kembali penilaian yang difinalkan sebelum perbaikan F-04 terhadap catatan sumber.
+Login tiga peran, inventaris, perubahan kriteria, finalisasi penilaian, perhitungan Weighted Product dan ekspor laporan sudah diuji secara lokal. Untuk demo, gunakan [dua penilaian sintetis](docs/kontribusi/SERAH_TERIMA_ALDA_F05_F06.md#demo-lokal) atau buat penilaian baru. [Verifikasi F-04](docs/verifikasi/VERIFIKASI_F01_F06.md#uji-ulang-f-04) mencatat hasil dari formulir sampai skor WP. Periksa kembali penilaian yang difinalkan sebelum perbaikan F-04 terhadap catatan sumber.

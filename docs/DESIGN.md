@@ -1,6 +1,6 @@
 # Panduan desain SPK Lab TIK
 
-**Diterapkan secara lokal pada 15 Desember 2026** · [Verifikasi 26 tampilan](VERIFIKASI_REDESIGN.md)
+**Diterapkan secara lokal pada 15 Desember 2026** · [Verifikasi 26 tampilan](verifikasi/VERIFIKASI_REDESIGN.md)
 
 [Acuan visual utama](aset/referensi-desain.jpg) · [Halaman dan kebutuhan](PRD_UAS_Kelompok_7_SPK_Perbaikan_Lab_Rust.md#6-halaman-aplikasi) · [Rencana pengerjaan](TASKS.md#redesign-antarmuka)
 
@@ -118,4 +118,4 @@ Menu layar kecil dapat ditutup dengan tombol **Tutup** atau Escape. Kembalikan f
 | Isian salah | Pertahankan nilai yang valid. Jelaskan koreksi di dekat kolom dan arahkan fokus ke kesalahan pertama. |
 | Akses ditolak atau sesi habis | Tawarkan **Kembali ke dasbor** atau **Masuk** sesuai kondisi tanpa menampilkan data terlarang. |
 
-[Urutan pengerjaan dan pemeriksaan](TASKS.md#redesign-antarmuka) · [Verifikasi F-01–F-06](VERIFIKASI_F01_F06.md) · [Verifikasi F-06–F-10](VERIFIKASI_F06_F10.md)
+[Urutan pengerjaan dan pemeriksaan](TASKS.md#redesign-antarmuka) · [Verifikasi F-01–F-06](verifikasi/VERIFIKASI_F01_F06.md) · [Verifikasi F-06–F-10](verifikasi/VERIFIKASI_F06_F10.md)

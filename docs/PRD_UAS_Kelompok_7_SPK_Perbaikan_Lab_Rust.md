@@ -16,8 +16,8 @@ Sistem juga menyediakan mode prediksi untuk satu perangkat. Setelah login, pengg
 
 | Aspek | Keputusan proyek |
 | --- | --- |
-| Lokasi utama | Lab Basis Data (Lab Database) dan ruang kelas di UIN Maulana Malik Ibrahim Malang. Ruang yang dapat diakses, jenis perangkat, dan izin data dikonfirmasi dengan pengelola. |
-| Lokasi cadangan | Lab komputer lain di UIN Malang, lalu sekolah sekitar kampus seperti SMK PGRI 3 Malang jika data di UIN belum memenuhi kebutuhan. |
+| Lokasi utama | Inventaris 16 Desember 2026 meliputi Basis Data, Network dan Programming di UIN Maulana Malik Ibrahim Malang, 20 PC per lab. Multimedia ada pada simulasi 15 Desember. |
+| Batas cakupan | Satu komputer beserta periferalnya dihitung sebagai satu alternatif. Konfirmasi identitas, kondisi dan izin penggunaan data per unit dengan pengelola. |
 | Data | Satu baris dataset eksperimen mewakili satu penilaian perangkat nyata dengan satu versi kriteria. Target minimum 60 alternatif. |
 | Implementasi | Leptos untuk web full-stack Rust, dengan Axum di sisi server. Perhitungan WP, pelatihan dua model, dan prediksi menggunakan Rust. |
 | Pengisian | Mekanisme entri mengikuti format yang tersedia dari teknisi. Sistem memiliki formulir penilaian, dengan opsi impor jika sumber datanya terstruktur dan membutuhkannya. |
@@ -107,19 +107,25 @@ flowchart TD
 
 **Hasil wawancara.** Menurut [catatan wawancara, halaman 1–2](<../UAS/wawancara/Data Hasil Wawancara & Rancangan Web Sistem Informasi Lab.pdf>), teknisi memeriksa perangkat satu per satu. Perbaikan ringan dapat langsung dilakukan bila komponen tersedia. Kemudahan servis berbeda menurut tipe perangkat. Perbaikan berat atau kebutuhan pengadaan diajukan melalui Kepala Lab. Perbaikan ringan tidak selalu tercatat, sehingga riwayat yang kosong belum membuktikan bahwa perangkat jarang bermasalah.
 
-**Keputusan F-03–F-05.** Pada 15 Desember 2026, anggota kelompok menyampaikan dalam percakapan proyek bahwa lima kriteria dan bobot di bawah telah disetujui. C1, C4 dan C5 berasal dari pembahasan wawancara. C2 dan C3 mempertimbangkan kebutuhan praktikum. Usulan awal pembagian bobot dibuat dengan bantuan AI. Total bobot kelompok adalah **100%**.
+**Keputusan F-03–F-05, 15 Desember 2026.** Tim mengganti C4 dari ketersediaan komponen cadangan menjadi jumlah komponen bermasalah karena stok aktual belum tercatat. Wawancara menjelaskan alur penggantian komponen. Definisi C4 yang baru dan skalanya merupakan pilihan tim untuk simulasi, masih perlu dikonfirmasi kepada narasumber. C1 dan C5 mengacu pada proses pemeriksaan dan servis, C2 dan C3 pada kebutuhan praktikum. Usulan awal bobot dibantu AI. Pembagian bobot tetap berjumlah **100%**.
 
 | Kode dan kriteria | Bobot | Jenis | 1 | 2 | 3 |
 | --- | ---: | --- | --- | --- | --- |
 | C1 · Tingkat kerusakan | 30% | Benefit | Gangguan ringan, fungsi utama tetap berjalan | Fungsi utama hanya berjalan sebagian atau tidak stabil | Fungsi utama tidak dapat digunakan |
-| C2 · Dampak pada praktikum | 25% | Benefit | Tugas tetap berjalan tanpa penyesuaian | Tugas dapat selesai dengan pindah unit atau berbagi perangkat | Ada tugas yang tidak dapat diselesaikan karena gangguan ini |
+| C2 · Dampak pada praktikum | 25% | Benefit | Tugas tetap berjalan tanpa penyesuaian | Tugas dapat selesai dengan pindah unit, berbagi perangkat, atau memakai laptop pribadi | Ada tugas yang tidak dapat diselesaikan karena gangguan ini |
 | C3 · Frekuensi penggunaan terjadwal | 20% | Benefit | 0–1 hari per minggu | 2–3 hari per minggu | 4–7 hari per minggu |
-| C4 · Ketersediaan komponen cadangan | 15% | Benefit | Semua komponen yang diperlukan belum tersedia | Sebagian komponen tersedia | Semua tersedia atau perbaikan tidak memerlukan komponen baru |
+| C4 · Jumlah komponen bermasalah | 15% | Benefit | 1 komponen | 2 komponen | 3 komponen atau lebih |
 | C5 · Kesulitan teknis perbaikan | 10% | Cost | Dapat ditangani dengan prosedur rutin | Perlu pembongkaran atau pengujian khusus yang bisa dilakukan di lab | Memerlukan alat atau keahlian dari luar lab |
 
-**Cara menilai.** C1 mengukur fungsi unit. C2 mengukur akibatnya bagi kegiatan belajar setelah memperhitungkan pengganti. Untuk C3, pakai minggu kuliah normal yang sama dan jadwal kebutuhan unit sebelum gangguan. Jangan menganggap perangkat yang sedang rusak jarang dibutuhkan. C5 hanya menilai pekerjaan teknis agar waktu menunggu stok tidak dihitung dua kali.
+**Cara menilai.** C1 mengukur tingkat gangguan fungsi utama. C2 mengukur akibatnya bagi kegiatan belajar setelah memperhitungkan pengganti. Untuk C3, pakai minggu kuliah normal yang sama dan jadwal kebutuhan unit sebelum gangguan. C5 menilai kesulitan pekerjaan teknis.
 
-**Arah prioritas.** Nilai lebih besar pada C1–C4 menaikkan prioritas, sedangkan nilai lebih besar pada C5 menurunkannya. C4 dan C5 mengutamakan pekerjaan yang siap dilaksanakan. Minta Pak Kosim memastikan pengaruh keduanya tidak mengalahkan kerusakan yang menghentikan praktikum. Tetap catat kebutuhan pengadaan untuk perangkat yang menunggu komponen. Anggaran dicatat dalam proses pengajuan karena wawancara belum memastikan adanya alokasi per unit.
+**Penerapan lapangan, 16 Desember 2026.** Pengguna mengonfirmasi tujuh kejadian di Lab Basis Data dan menyetujui tiga penilaian lengkap. Rekap jadwal praktikum mencatat 13 sesi dalam lima hari. Kelompok mengacu pada hari aktif lab untuk tiap unit, sehingga C3 = 3 pada ketiga penilaian. [Bukti F-02 dan hasil F-04–F-06](verifikasi/VERIFIKASI_F06_F10.md#impor-inventaris-labtrack-f-02) mencatat cakupan dan hasilnya.
+
+**C2.** Menurut keterangan pengguna, peserta diminta memakai laptop pribadi saat komputer lab atau komponennya bermasalah. Beri skor 2 jika perpindahan itu memungkinkan peserta menyelesaikan tugas. Beri skor 3 jika ada tugas yang tetap terhenti karena kebutuhan praktikum tidak dapat dipenuhi.
+
+**C4.** Hitung komponen berbeda yang terbukti bermasalah pada satu komputer, termasuk periferal yang terpasang. Dua gejala pada satu mouse dihitung sekali. Mouse dan keyboard yang keduanya bermasalah dihitung dua. Catat nama komponen pada referensi pemeriksaan. Unit normal tetap di inventaris dan dikeluarkan dari pemeringkatan perbaikan. Jika jumlahnya belum diketahui, biarkan penilaian sebagai draf. Skor stok lama tidak dapat dikonversi menjadi jumlah kerusakan.
+
+**Arah prioritas.** Nilai lebih besar pada C1–C4 menaikkan prioritas, sedangkan nilai lebih besar pada C5 menurunkannya. Tinjau bersama pengelola kasus yang menghentikan praktikum dan risiko C1 serta C4 memberi bobot berlebihan pada gangguan yang sama.
 
 **Dokumentasi UAS.** Sesuai [soal UAS](<../UAS/soal/gambar 2.png>), catat sumber dan tanggal keputusan narasumber, alasan tiap bobot serta ketentuan skala dan jenis kriteria. Bobot berdasarkan NIM hanya berlaku untuk tugas individu. Gunakan [daftar data lapangan](PERSIAPAN_LANJUTAN.md#1-minta-konfirmasi-pak-kosim) dan biarkan nilai yang belum diketahui tetap kosong dalam draf.
 
@@ -154,7 +160,7 @@ flowchart TD
 1.8637 = Tinggi
 ```
 
-**Uji teknis.** Seluruh 243 kombinasi skala mempertahankan label yang sama setelah batas dibulatkan ke empat desimal. Pada 81 skenario simulasi, Excel dan Rust menghasilkan 16 rendah, 38 sedang dan 27 tinggi. Tiga kasus dengan C2 = 3 masuk kategori sedang karena frekuensi pemakaian rendah dan komponen terbatas. Untuk kasus seperti ini, tinjau kebutuhan perangkat pengganti segera tanpa mengubah label WP. Bandingkan aturan dengan minimal 10 keputusan manual independen pada perangkat nyata sebelum menyimpulkan kesesuaiannya.
+**Uji teknis.** Batas empat desimal mempertahankan label semua 243 kombinasi skala. Dengan C4 baru, Excel dan Rust memberikan label yang sama untuk [60 komputer simulasi](verifikasi/VERIFIKASI_F06_F10.md#simulasi-60-perangkat). Ada 16 prioritas rendah, 24 sedang dan 20 tinggi. Pada `SIM-DB-10`, dampak praktikum maksimum masih menghasilkan kelas Sedang. Tinjau kebutuhan pengganti bersama narasumber dan bandingkan hasil dengan minimal 10 keputusan manual independen pada perangkat nyata.
 
 ## 8. Dataset, pelatihan, dan evaluasi
 
@@ -162,17 +168,17 @@ flowchart TD
 
 | Urutan | Lokasi dan tindakan | Syarat sebelum dipilih |
 | --- | --- | --- |
-| 1. Lokasi utama | Hubungi pengelola Lab Basis Data dan sarana ruang kelas UIN Maulana Malik Ibrahim Malang. Minta daftar perangkat, contoh catatan pemeriksaan atau gangguan, serta akses untuk observasi bila catatan belum lengkap. | Teknisi tersedia untuk wawancara, akses data diizinkan, dan tersedia perangkat yang dapat dinilai dengan kriteria yang sama. |
-| 2. Perluasan di UIN | Ajukan penambahan perangkat dari lab komputer pengajaran lain atau ruang kelas tambahan dalam satu institusi. | Gunakan definisi dan skala yang sama untuk perangkat yang bisa dibandingkan. Cek bahwa perangkat yang sama tercatat satu kali dalam dataset. |
-| 3. Cadangan dari sekolah | Jika data atau izin di UIN tidak memadai, jajaki SMK PGRI 3 Malang di Tlogomas melalui pengelola lab komputer atau sarana. | Konfirmasi kesediaan narasumber, akses data, dan jumlah alternatif sebelum menetapkan sekolah sebagai lokasi studi. |
+| 1. Cakupan | Periksa 60 PC dari LabTrack di Basis Data, Network dan Programming. | Cocokkan kode, lokasi, sumber data dan izin penggunaan. |
+| 2. Pemeriksaan | Cocokkan catatan teknisi dengan kondisi terbaru, termasuk nama serta jumlah komponen berbeda yang bermasalah. | Setiap penilaian memiliki tanggal, sumber dan lima nilai yang dapat diverifikasi. |
+| 3. Kelengkapan | Pisahkan komputer normal dan unit yang belum dapat diperiksa. | Laporkan kekurangan jika jumlah kasus yang layak diperingkat kurang dari 60. Konfirmasikan penanganannya dengan dosen. |
 
-Fakultas Sains dan Teknologi UIN Malang menerbitkan inventaris alat laboratorium yang dapat dipakai sebagai petunjuk awal. Dokumen tersebut merangkum kondisi per baris inventaris. Tim masih perlu mendapatkan data pemeriksaan per perangkat untuk Lab Basis Data dan ruang kelas. Jumlah perangkat dalam inventaris membantu mengukur ketersediaan. Untuk dataset, setiap alternatif memerlukan penilaian dan sumber yang bisa ditelusuri.
+Satu alternatif mewakili satu komputer. Jumlah dalam inventaris lab hanya membantu menyusun rencana. Identitas, kondisi dan sumber pemeriksaan tiap unit tetap perlu dicatat.
 
 Setelah menerima contoh sumber dari teknisi, pilih alur berikut:
 
 - **Catatan berupa spreadsheet.** Tinjau kode perangkat, lokasi, tanggal pemeriksaan, dan kolom yang tersedia. Gunakan impor CSV bila pemetaan ke format aplikasi jelas dan bermanfaat. Hubungkan nilai yang perlu dikonfirmasi ke sumber awal.
 - **Catatan berupa formulir, PDF, atau pemeriksaan langsung.** Gunakan formulir aplikasi dan catat referensi sumber serta tanggal pemeriksaan. Minta izin teknisi untuk melengkapi nilai yang belum tercatat melalui observasi.
-- **Data masih kurang.** Pisahkan daftar inventaris dari data penilaian yang siap dipakai. Catat jumlah alternatif yang lengkap, cek rencana menutup kekurangan dengan pemeriksaan nyata, dan gunakan urutan lokasi cadangan jika diperlukan.
+- **Data masih kurang.** Catat jumlah penilaian lengkap per lab. Tindak lanjuti unit yang belum diperiksa tanpa mengisi skor dari asumsi.
 
 ### 8.2 Spesifikasi dataset dan eksperimen
 
@@ -281,7 +287,7 @@ Bagian ini adalah kriteria uji produk. Setiap anggota tetap menulis dan menjalan
 
 | Tahap | Hasil yang perlu tersedia |
 | --- | --- |
-| 1. Validasi kebutuhan dan data | Izin akses Lab Basis Data dan ruang kelas atau lokasi cadangan, contoh format data dari teknisi, narasumber nyata, 5–6 kriteria yang disepakati, serta jalur untuk memperoleh minimal 60 alternatif |
+| 1. Validasi kebutuhan dan data | Izin akses ketiga lab, contoh format data, narasumber nyata, kriteria yang disepakati dan sumber penilaian untuk setiap komputer |
 | 2. Bangun alur inti | Migrasi, login dan akses, data perangkat, konfigurasi versi, penilaian, WP, dan ekspor |
 | 3. Kerjakan eksperimen | Dataset berlabel, dua model pada kedua split, pembandingan minimal 10 keputusan narasumber, dan satu model aktif untuk mode prediksi |
 | 4. Uji dan siapkan pengumpulan | Tautan atau setup lokal, uji 10 menit, laporan, diagram, lampiran, serta akses repositori |

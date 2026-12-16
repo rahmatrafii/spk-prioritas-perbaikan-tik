@@ -34,4 +34,4 @@ ID perangkat, skor S dan V, peringkat, serta label dikeluarkan dari fitur. Uruta
 - Admin mengisi alasan pemilihan lalu mengaktifkan satu eksperimen. Perubahan versi kriteria atau aturan membuat model lama tidak dapat dipakai sampai model yang cocok dipilih. Ketiga peran bisa membuka **Prediksi prioritas** dan memilih satu kondisi per kriteria. Prediksi tidak menulis ulang penilaian maupun WP.
 - Admin memasukkan keputusan asli untuk minimal 10 perangkat di **Pembandingan narasumber** pada rincian eksperimen. Gunakan referensi sumber singkat dan tulis alasan selisih hanya jika dikonfirmasi. Memilih perangkat yang sudah dicatat memperbarui satu keputusan untuk seluruh eksperimen pada dataset itu. Kecocokan dengan narasumber dihitung terpisah dari akurasi pada data uji.
 
-[Pemeriksaan teknis dan batas hasil](../docs/VERIFIKASI_F06_F10.md) · [Spesifikasi PRD](../docs/PRD_UAS_Kelompok_7_SPK_Perbaikan_Lab_Rust.md)
+[Pemeriksaan teknis dan batas hasil](../docs/verifikasi/VERIFIKASI_F06_F10.md) · [Spesifikasi PRD](../docs/PRD_UAS_Kelompok_7_SPK_Perbaikan_Lab_Rust.md)

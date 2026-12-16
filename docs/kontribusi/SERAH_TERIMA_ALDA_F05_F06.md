@@ -1,11 +1,11 @@
 # Serah terima Alda · F-05 dan F-06
 
-F-05 dan F-06 sudah masuk ke `main` melalui [commit `2c26526`](https://github.com/rahmatrafii/spk-prioritas-perbaikan-tik/commit/2c26526d37a06fd3e340801a0852d6b88f4fd3be). [Verifikasi integrasi](VERIFIKASI_F01_F06.md) mencatat hasil hitung, pengujian transaksi, dan pemeriksaan CSV serta cetak. Dua penilaian contoh di bawah tetap dapat digunakan untuk demo. [Uji ulang F-04](VERIFIKASI_F01_F06.md#uji-ulang-f-04) juga memeriksa hasil WP dari penilaian yang baru difinalkan setelah perbaikan lokal.
+F-05 dan F-06 sudah masuk ke `main` melalui [commit `2c26526`](https://github.com/rahmatrafii/spk-prioritas-perbaikan-tik/commit/2c26526d37a06fd3e340801a0852d6b88f4fd3be). [Verifikasi integrasi](../verifikasi/VERIFIKASI_F01_F06.md) mencatat hasil hitung, pengujian transaksi, dan pemeriksaan CSV serta cetak. Dua penilaian contoh di bawah tetap dapat digunakan untuk demo. [Uji ulang F-04](../verifikasi/VERIFIKASI_F01_F06.md#uji-ulang-f-04) juga memeriksa hasil WP dari penilaian yang baru difinalkan setelah perbaikan lokal.
 
 ## Demo lokal
 
 1. Siapkan database PostgreSQL uji khusus. Isi `DATABASE_URL` untuk database tersebut dan jalankan `cargo sqlx migrate run`. Migrasi F-05 adalah `20261214000000_create_hasil_wp.sql`.
-2. Ikuti [panduan akun demo](AKUN_DAN_AKSES.md#akun-demo). Perintah `buat-akun-demo` juga membuat dua penilaian final sintetis versi nomor `9001`. Jalankan `cargo leptos watch` dan masuk sebagai `demo-penilai`.
+2. Ikuti [panduan akun demo](../AKUN_DAN_AKSES.md#akun-demo). Perintah `buat-akun-demo` juga membuat dua penilaian final sintetis versi nomor `9001`. Jalankan `cargo leptos watch` dan masuk sebagai `demo-penilai`.
 3. Buka **Dasbor → Hasil WP → Hitung Weighted Product**. Pilih versi `9001` dan tampilkan penilaian. Centang `PC-UJI-001` dan `PC-UJI-002`, lalu pilih **Jalankan perhitungan**. Catat ID dari halaman `/hasil-wp/{id}` yang dibuka setelah proses tersimpan.
 4. Dari rincian itu, pilih **Unduh CSV** atau **Cetak laporan**. Di tampilan cetak, gunakan dialog cetak browser. Masuk sebagai Pimpinan untuk membuka lagi ID yang sama melalui riwayat.
 
@@ -39,7 +39,7 @@ Mulai dari `proses_wp.id`. Gabungkan `hasil_wp` pada `proses_id`, lalu `nilai_ha
 - **F-10** dapat memakai `penilaian_id`, `perangkat_id`, dan `hasil_wp.id` untuk mencatat perbandingan dengan keputusan narasumber pada proses tertentu.
 - **F-11** dapat membuka dua proses dari versi berbeda. Buat versi baru lewat modul kriteria, finalkan pemeriksaan pada versi baru, jalankan WP, lalu buka hasil lama dan baru melalui riwayat. Pemeriksaan model aktif membutuhkan F-09.
 
-Kalkulasi ada di [`src/weighted_product.rs`](../src/weighted_product.rs). Perhitungan memakai logaritma untuk produk dan penskalaan sebelum menjumlahkan S. Selisih relatif V hingga `10⁻¹²` dari skor terbesar di kelompok ditampilkan sebagai seri. Peringkat kompetisi mengikuti pola `1, 1, 3`, dengan ID perangkat menaik dalam satu kelompok seri. Kontrak data dan transaksi ada di [`src/server/wp/data.rs`](../src/server/wp/data.rs), sedangkan rute dan representasi laporan ada di [`src/server/wp/mod.rs`](../src/server/wp/mod.rs).
+Kalkulasi ada di [`src/weighted_product.rs`](../../src/weighted_product.rs). Perhitungan memakai logaritma untuk produk dan penskalaan sebelum menjumlahkan S. Selisih relatif V hingga `10⁻¹²` dari skor terbesar di kelompok ditampilkan sebagai seri. Peringkat kompetisi mengikuti pola `1, 1, 3`, dengan ID perangkat menaik dalam satu kelompok seri. Kontrak data dan transaksi ada di [`src/server/wp/data.rs`](../../src/server/wp/data.rs), sedangkan rute dan representasi laporan ada di [`src/server/wp/mod.rs`](../../src/server/wp/mod.rs).
 
 ## Dua UAT individu Alda
 

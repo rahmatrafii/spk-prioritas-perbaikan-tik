@@ -4,6 +4,10 @@ Gunakan [PRD UAS Kelompok 7](docs/PRD_UAS_Kelompok_7_SPK_Perbaikan_Lab_Rust.md) 
 
 Baca dokumen yang sesuai sebelum mengerjakan fitur. [Acuan UI/UX](docs/DESIGN.md) · [Arsitektur](docs/ARCHITECTURE.md) · [Daftar pekerjaan](docs/TASKS.md)
 
+## Keputusan proyek untuk F-10
+
+Menurut keterangan Pak Kosim yang disampaikan pengguna, tidak ada komputer rusak pada periode pengamatan sehingga **validasi langsung F-10 tidak dapat dilakukan pada periode tersebut**. Gunakan status ini saat merangkum progres. Penilaian prioritas per unit baru relevan jika ada kasus kerusakan yang dapat dinilai. Sepuluh kasus simulasi tersedia untuk demo. [Catatan verifikasi F-10](docs/verifikasi/VERIFIKASI_F06_F10.md#status-validasi-langsung-f-10)
+
 ## Skill untuk setiap perubahan kode
 
 - Sebelum mengedit kode, identifikasi skill yang pengguna minta dan skill yang relevan dengan bagian proyek yang akan diubah. Buka `SKILL.md` masing-masing dan jalankan langkah yang berlaku. Mulai dari skill proses, lalu gunakan skill teknis yang sesuai.
